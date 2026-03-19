@@ -21,6 +21,9 @@ class Player:
     def has_collected_treasure(self, treasure_id: int) -> bool:
         return lib.player_has_collected_treasure(self._ptr, treasure_id)
 #Used dictionary from https://docs.python.org/3/tutorial/datastructures.html
+    def restore(self, room_id: int, x: int, y: int) -> None:
+        lib.player_reset_to_start(self._ptr, room_id, x, y)
+
     def get_collected_treasures(self) -> list[dict]:
         count = ctypes.c_int()
         treasures_ptr = lib.player_get_collected_treasures(self._ptr, ctypes.byref(count))

@@ -1,12 +1,11 @@
-import os
 import json
 import argparse
 from datetime import datetime, timezone
+from pathlib import Path
 
 
 
 from treasure_runner.ui.game_ui import GameUI
-
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Treasure Runner game")
@@ -25,29 +24,38 @@ def parse_args():
 
 def main():
     args = parse_args()
-    config_path = os.path.abspath(args.config)
-    profile_path = os.path.abspath(args.profile)
+    ui = GameUI(args.config, args.profile)
+    try:
+        ui.run()
+    finally:
+        save(args.profile, ui.engine)
 
-    if not os.path.exists(profile_path):
-        player_name = input("Enter player name: ").strip()
-        profile_data = {"name": player_name}
-        profile = {
-            "player_name": player_name,
-            "games_played": 0,
-            "max_treasure_collected": 0,
-            "most_rooms_world_completed": 0,
-            "timestamp_last_played": None,
-        }
-        with open(profile_path, "w") as f:
-            json.dump(profile,f)
-    else: 
-        with open(profile_path, "r") as f:
-            profile = json.load(f)
-          
 
-    ui = GameUI(config_path, profile_path)
-    ui.run()
 
+def save(pro, engine):
+    path = Path(__file__).parent.parent / "assets" / f"{pro}.json"
+
+    if path.exists():
+        with open(path, "r") as f:
+            data = json.load(f)
+    else:
+        data = {"profile": pro, "runs": []}
+
+    player = engine.player
+    x, y = player.get_position()
+
+    run = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "room": player.get_room(),
+        "position": {"x": x, "y": y},
+        "collected_count": player.get_collected_count(),
+        "collected_treasures": player.get_collected_treasures(),
+    }
+
+    data["runs"].append(run)
+
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
 
 if __name__ == "__main__":
     main()
