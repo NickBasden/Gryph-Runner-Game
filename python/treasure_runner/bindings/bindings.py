@@ -194,9 +194,6 @@ lib.player_reset_to_start.argtypes = [Player, ctypes.c_int, ctypes.c_int, ctypes
 lib.game_engine_free_string.restype = None
 lib.game_engine_free_string.argtypes = [ctypes.c_void_p]
 
-lib.game_engine_collect_treasure_by_id.restype = ctypes.c_int
-lib.game_engine_collect_treasure_by_id.argtypes = [GameEngine, ctypes.c_int]
-
 lib.destroy_treasure.restype = None
 lib.destroy_treasure.argtypes = [ctypes.POINTER(Treasure)]
 

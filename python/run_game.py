@@ -25,7 +25,7 @@ def parse_args():
 def main():
     args = parse_args()
     ui = GameUI(args.config, args.profile)
-    load(args.profile,ui.engine)
+    load(args.profile,ui)
     try:
         ui.run()
     finally:
@@ -67,10 +67,8 @@ def load(pro,engine):
         runs =data.get("runs",[])
         if not runs:
             return
-        last = runs[-1]
+        last - runs[-1]
         engine.player.restore(last["room"], last["position"]["x"], last["position"]["y"])
-        for t in last.get("collected_treasures", []):
-            engine.collect_treasure_by_id(t["id"])
 
 if __name__ == "__main__":
     main()
