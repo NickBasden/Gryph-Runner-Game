@@ -264,4 +264,14 @@ Status game_engine_get_room_ids(const GameEngine *eng,
  */
 void game_engine_free_string(void *ptr);
 
+/*
+ * Mark a treasure as collected by ID, searching all rooms.
+ *
+ * Returns:
+ *   OK on success
+ *   INVALID_ARGUMENT if eng is NULL
+ *   ROOM_NOT_FOUND if no treasure with that ID exists
+ */
+Status game_engine_collect_treasure_by_id(GameEngine *eng, int treasure_id);
+
 #endif /* GAME_ENGINE_H */

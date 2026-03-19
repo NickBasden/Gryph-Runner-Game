@@ -25,6 +25,7 @@ def parse_args():
 def main():
     args = parse_args()
     ui = GameUI(args.config, args.profile)
+    load(args.profile,ui.engine)
     try:
         ui.run()
     finally:
@@ -56,6 +57,20 @@ def save(pro, engine):
 
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
+
+def load(pro,engine):
+    path = Path(__file__).parent.parent/"assets"/f"{pro}.json"
+    if not path.exists():
+        return "error"
+    with open(path,"r") as f:
+        data = json.load(f)
+        runs =data.get("runs",[])
+        if not runs:
+            return
+        last = runs[-1]
+        engine.player.restore(last["room"], last["position"]["x"], last["position"]["y"])
+        for t in last.get("collected_treasures", []):
+            engine.collect_treasure_by_id(t["id"])
 
 if __name__ == "__main__":
     main()

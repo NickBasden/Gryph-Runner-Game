@@ -548,6 +548,34 @@ void game_engine_free_string(void *ptr) {
     free(ptr);
 }
 
+Status game_engine_collect_treasure_by_id(GameEngine *eng, int treasure_id) {
+    if (eng == NULL) return INVALID_ARGUMENT;
+    if (eng->graph == NULL || eng->player == NULL) return INTERNAL_ERROR;
+
+    const void * const *payloads = NULL;
+    int count = 0;
+    if (graph_get_all_payloads(eng->graph, &payloads, &count) != GRAPH_STATUS_OK) {
+        return INTERNAL_ERROR;
+    }
+
+    for (int i = 0; i < count; i++) {
+        Room *room = (Room *)payloads[i];
+        if (room == NULL) continue;
+        for (int j = 0; j < room->treasure_count; j++) {
+            if (room->treasures[j].id == treasure_id) {
+                Treasure *treasure = NULL;
+                Status s = room_pick_up_treasure(room, treasure_id, &treasure);
+                if (s != OK) return s;
+                treasure->collected = false;
+                s = player_try_collect(eng->player, treasure);
+                treasure->collected = true;
+                return s;
+            }
+        }
+    }
+    return ROOM_NOT_FOUND;
+}
+
 /// helper functions from base code in A1 to decrease cong complexity
 static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y) {
     int tid = room_get_treasure_at(room, x, y);
