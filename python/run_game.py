@@ -24,51 +24,39 @@ def parse_args():
 
 def main():
     args = parse_args()
-    ui = GameUI(args.config, args.profile)
-    load(args.profile,ui)
+    data = load(args.profile)
+    ui = GameUI(args.config, args.profile, data)
+    if "last_room" in data:
+        ui.engine.player.restore(data["last_room"], data["last_position"]["x"], data["last_position"]["y"])
     try:
         ui.run()
     finally:
-        save(args.profile, ui.engine)
+        save(args.profile, ui.engine, data)
 
 
 
-def save(pro, engine):
+def save(pro, engine, data):
     path = Path(__file__).parent.parent / "assets" / f"{pro}.json"
-
-    if path.exists():
-        with open(path, "r") as f:
-            data = json.load(f)
-    else:
-        data = {"profile": pro, "runs": []}
-
-    player = engine.player
-    x, y = player.get_position()
-
-    run = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "room": player.get_room(),
-        "position": {"x": x, "y": y},
-        "collected_count": player.get_collected_count(),
-        "collected_treasures": player.get_collected_treasures(),
-    }
-
-    data["runs"].append(run)
-
+    data["timestamp_last_played"] = datetime.now(timezone.utc).isoformat()
+    x, y = engine.player.get_position()
+    data["last_room"] = engine.player.get_room()
+    data["last_position"] = {"x": x, "y": y}
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
 
-def load(pro,engine):
-    path = Path(__file__).parent.parent/"assets"/f"{pro}.json"
+
+def load(pro):
+    path = Path(__file__).parent.parent / "assets" / f"{pro}.json"
     if not path.exists():
-        return "error"
-    with open(path,"r") as f:
-        data = json.load(f)
-        runs =data.get("runs",[])
-        if not runs:
-            return
-        last - runs[-1]
-        engine.player.restore(last["room"], last["position"]["x"], last["position"]["y"])
+        return {
+            "player_name": pro,
+            "games_played": 0,
+            "max_treasure_collected": 0,
+            "most_rooms_world_completed": 0,
+            "timestamp_last_played": None,
+        }
+    with open(path, "r") as f:
+        return json.load(f)
 
 if __name__ == "__main__":
     main()

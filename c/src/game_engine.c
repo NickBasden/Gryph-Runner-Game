@@ -183,9 +183,11 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
         return INVALID_ARGUMENT;
     }
     int tid = room_get_treasure_at(cur, new_x, new_y);
-    
+
     if (tid >= 0) {
-        return collect_treasure_at(eng, cur, new_x, new_y);
+        Status s = collect_treasure_at(eng, cur, new_x, new_y);
+        if (s != OK) return s;
+        return player_set_position(eng->player, new_x, new_y);
     }
     int tile_id = -1;
     RoomTileType tile = room_classify_tile(cur, new_x, new_y, &tile_id);
