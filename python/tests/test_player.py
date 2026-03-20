@@ -3,6 +3,7 @@ from treasure_runner.models.player import Player
 from treasure_runner.bindings.bindings import Direction
 from treasure_runner.models.exceptions import ImpassableError
 
+
 class TestPlayer(unittest.TestCase):
 
     def setUp(self):
@@ -35,25 +36,66 @@ class TestPlayer(unittest.TestCase):
         try:
             self.engine.move_player(Direction.NORTH)
             new_pos = self.player.get_position()
-            # Position should change if move is valid
             if new_pos != initial_pos:
                 return
-            # If position doesn't change, it might be because of a treasure collection
-            # Check if collected count increased
             initial_count = self.player.get_collected_count()
             new_count = self.player.get_collected_count()
             self.assertGreaterEqual(new_count, initial_count)
         except ImpassableError:
-            # If move is impassable, position should not change
             new_pos = self.player.get_position()
             self.assertEqual(new_pos, initial_pos)
 
-        def test_move_player_invalid(self):
-            initial_pos = self.player.get_position()
-            with self.assertRaises(ImpassableError):
-                self.engine.move_player(Direction.SOUTH)
-            new_pos = self.player.get_position()
-            self.assertEqual(new_pos, initial_pos)
+    def test_move_player_invalid(self):
+        initial_pos = self.player.get_position()
+        with self.assertRaises(ImpassableError):
+            self.engine.move_player(Direction.SOUTH)
+        new_pos = self.player.get_position()
+        self.assertEqual(new_pos, initial_pos)
+
+    def test_initial_collected_count_is_zero(self):
+        self.assertEqual(self.player.get_collected_count(), 0)
+
+    def test_initial_collected_treasures_empty(self):
+        treasures = self.player.get_collected_treasures()
+        self.assertIsInstance(treasures, list)
+        self.assertEqual(len(treasures), 0)
+
+    def test_has_collected_treasure_false_initially(self):
+        self.assertFalse(self.player.has_collected_treasure(0))
+
+    def test_restore_returns_to_position(self):
+        room = self.player.get_room()
+        x, y = self.player.get_position()
+        self.engine.move_player(Direction.NORTH)
+        self.player.restore(room, x, y)
+        self.assertEqual(self.player.get_room(), room)
+        self.assertEqual(self.player.get_position(), (x, y))
+
+    def test_restore_resets_collected_count(self):
+        room = self.player.get_room()
+        x, y = self.player.get_position()
+        self.player.restore(room, x, y)
+        self.assertEqual(self.player.get_collected_count(), 0)
+
+    def test_collected_treasures_have_expected_fields(self):
+        self.engine.collect_treasure_by_id(1)
+        treasures = self.player.get_collected_treasures()
+        if treasures:
+            treasure = treasures[0]
+            for field in ("id", "name", "starting_room_id", "initial_x", "initial_y", "x", "y", "collected"):
+                self.assertIn(field, treasure)
+
+    def test_position_changes_after_valid_move(self):
+        initial_pos = self.player.get_position()
+        self.engine.move_player(Direction.NORTH)
+        self.assertNotEqual(self.player.get_position(), initial_pos)
+
+    def test_room_is_consistent_after_reset(self):
+        start_room = self.player.get_room()
+        self.engine.move_player(Direction.NORTH)
+        self.engine.reset()
+        self.assertEqual(self.player.get_room(), start_room)
+
 
 if __name__ == "__main__":
     unittest.main()

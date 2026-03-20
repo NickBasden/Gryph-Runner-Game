@@ -3,6 +3,17 @@ from treasure_runner.models.game_engine import GameEngine
 from treasure_runner.bindings.bindings import Direction
 from treasure_runner.models.exceptions import ImpassableError
 
+_KEY_DIRECTION = {
+    curses.KEY_UP: Direction.NORTH,
+    ord('w'): Direction.NORTH,
+    curses.KEY_DOWN: Direction.SOUTH,
+    ord('s'): Direction.SOUTH,
+    curses.KEY_LEFT: Direction.WEST,
+    ord('a'): Direction.WEST,
+    curses.KEY_RIGHT: Direction.EAST,
+    ord('d'): Direction.EAST,
+}
+
 
 class GameUI:
     def __init__(self, config_path, profile_path, profile=None):
@@ -31,28 +42,14 @@ class GameUI:
 
     def _handle_input(self, stdscr, put):
         """Handle a keypress. Returns True if the game should exit."""
-        if put == curses.KEY_RESIZE:
+        direction = _KEY_DIRECTION.get(put)
+        if direction is not None:
+            try:
+                self.engine.move_player(direction)
+            except ImpassableError:
+                pass
+        elif put == curses.KEY_RESIZE:
             curses.resize_term(*stdscr.getmaxyx())
-        elif put in (curses.KEY_UP, ord('w')):
-            try:
-                self.engine.move_player(Direction.NORTH)
-            except ImpassableError:
-                pass
-        elif put in (curses.KEY_DOWN, ord('s')):
-            try:
-                self.engine.move_player(Direction.SOUTH)
-            except ImpassableError:
-                pass
-        elif put in (curses.KEY_LEFT, ord('a')):
-            try:
-                self.engine.move_player(Direction.WEST)
-            except ImpassableError:
-                pass
-        elif put in (curses.KEY_RIGHT, ord('d')):
-            try:
-                self.engine.move_player(Direction.EAST)
-            except ImpassableError:
-                pass
         elif put == ord('r'):
             self.engine.reset()
         elif put == ord('q'):
@@ -86,22 +83,22 @@ class GameUI:
         curses.start_color()
         curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
         red = curses.color_pair(1)
-        title = "Gryphon Run"
         hint = "Use the arrow keys or WASD to move, q to quit"
-        start_msg = "Press any key to start"
-        reset_msg = "Press r to reset"
-        portal = "press > to move through portal"
+        lines = [
+            ("Gryphon Run", -1),
+            (hint, 0),
+            ("Press r to reset", 1),
+            ("press > to move through portal", 2),
+            ("Press any key to start", 4),
+        ]
         while True:
             height, width = stdscr.getmaxyx()
             stdscr.clear()
             stdscr.bkgd(' ', curses.color_pair(1))
             if self._check_resize(stdscr, 10, len(hint)):
                 continue
-            stdscr.addstr(int(height / 2 - 1), int((width - len(title)) / 2), title, red)
-            stdscr.addstr(int(height / 2), int((width - len(hint)) / 2), hint, red)
-            stdscr.addstr(int(height / 2 + 1), int((width - len(reset_msg)) / 2), reset_msg, red)
-            stdscr.addstr(int(height / 2 + 2), int((width - len(portal)) / 2), portal, red)
-            stdscr.addstr(int(height / 2 + 4), int((width - len(start_msg)) / 2), start_msg, red)
+            for text, offset in lines:
+                stdscr.addstr(int(height / 2 + offset), int((width - len(text)) / 2), text, red)
             stdscr.refresh()
             key = stdscr.getch()
             if key == curses.KEY_RESIZE:
@@ -109,16 +106,17 @@ class GameUI:
                 continue
             break
 
-    def _final(self, stdscr):
+    def _update_profile(self):
         collected = self.engine.player.get_collected_count()
         self.profile["games_played"] = self.profile.get("games_played", 0) + 1
         if collected > self.profile.get("max_treasure_collected", 0):
             self.profile["max_treasure_collected"] = collected
+
+    def _final(self, stdscr):
+        self._update_profile()
         curses.start_color()
         curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
         red = curses.color_pair(1)
-        stats_title = "Stats"
-        end_msg = "Press any key to exit"
         stat_lines = [
             f"Name: {self.profile.get('player_name', '')}",
             f"Games played: {self.profile.get('games_played', 0)}",
@@ -132,10 +130,10 @@ class GameUI:
                 continue
             height, width = stdscr.getmaxyx()
             stdscr.clear()
-            stdscr.addstr(int(height / 2 - 3), int((width - len(stats_title)) / 2), stats_title, red)
+            stdscr.addstr(int(height / 2 - 3), int((width - len("Stats")) / 2), "Stats", red)
             for i, line in enumerate(stat_lines):
                 stdscr.addstr(int(height / 2 - 2 + i), int((width - len(line)) / 2), line)
-            stdscr.addstr(int(height / 2 + 4), int((width - len(end_msg)) / 2), end_msg)
+            stdscr.addstr(int(height / 2 + 4), int((width - 21) / 2), "Press any key to exit")
             stdscr.refresh()
             key = stdscr.getch()
             if key == curses.KEY_RESIZE:
