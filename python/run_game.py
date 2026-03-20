@@ -28,6 +28,8 @@ def main():
     ui = GameUI(args.config, args.profile, data)
     if "last_room" in data:
         ui.engine.player.restore(data["last_room"], data["last_position"]["x"], data["last_position"]["y"])
+        for tid in data.get("collected_treasure_ids", []):
+            ui.engine.collect_treasure_by_id(tid)
     try:
         ui.run()
     finally:
@@ -41,6 +43,7 @@ def save(pro, engine, data):
     x, y = engine.player.get_position()
     data["last_room"] = engine.player.get_room()
     data["last_position"] = {"x": x, "y": y}
+    data["collected_treasure_ids"] = [t["id"] for t in engine.player.get_collected_treasures()]
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
 

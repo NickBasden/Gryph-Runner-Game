@@ -264,4 +264,6 @@ Status game_engine_get_room_ids(const GameEngine *eng,
  */
 void game_engine_free_string(void *ptr);
 
+Status game_engine_collect_treasure_by_id(GameEngine *eng, int treasure_id);
+
 #endif /* GAME_ENGINE_H */
