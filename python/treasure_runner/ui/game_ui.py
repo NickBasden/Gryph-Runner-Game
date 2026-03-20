@@ -16,19 +16,47 @@ class GameUI:
 
     def _check_resize(self, stdscr, min_h, min_w):
         """Return True and handle resize if terminal is too small, else return False."""
-        h, w = stdscr.getmaxyx()
-        min_h +=5
-        
-        if h < min_h  or w < min_w:
+        term_h, term_w = stdscr.getmaxyx()
+        if term_h < min_h + 5 or term_w < min_w:
             stdscr.clear()
             try:
-                stdscr.addstr(int(h / 2), max(0, int((w - 22) / 2)), "Terminal too small resize")
-
+                stdscr.addstr(int(term_h / 2), max(0, int((term_w - 22) / 2)), "Terminal too small resize")
             except curses.error:
                 pass
             stdscr.refresh()
             if stdscr.getch() == curses.KEY_RESIZE:
                 curses.resize_term(*stdscr.getmaxyx())
+            return True
+        return False
+
+    def _handle_input(self, stdscr, put):
+        """Handle a keypress. Returns True if the game should exit."""
+        if put == curses.KEY_RESIZE:
+            curses.resize_term(*stdscr.getmaxyx())
+        elif put in (curses.KEY_UP, ord('w')):
+            try:
+                self.engine.move_player(Direction.NORTH)
+            except ImpassableError:
+                pass
+        elif put in (curses.KEY_DOWN, ord('s')):
+            try:
+                self.engine.move_player(Direction.SOUTH)
+            except ImpassableError:
+                pass
+        elif put in (curses.KEY_LEFT, ord('a')):
+            try:
+                self.engine.move_player(Direction.WEST)
+            except ImpassableError:
+                pass
+        elif put in (curses.KEY_RIGHT, ord('d')):
+            try:
+                self.engine.move_player(Direction.EAST)
+            except ImpassableError:
+                pass
+        elif put == ord('r'):
+            self.engine.reset()
+        elif put == ord('q'):
+            self._final(stdscr)
             return True
         return False
 
@@ -41,8 +69,8 @@ class GameUI:
         self._splash(stdscr)
 
         while True:
-            roomW, roomH = self.engine.get_room_dimensions()
-            if self._check_resize(stdscr, roomH, roomW):
+            room_w, room_h = self.engine.get_room_dimensions()
+            if self._check_resize(stdscr, room_h, room_w):
                 continue
             room_str = self.engine.render_current_room()
             stdscr.clear()
@@ -51,38 +79,7 @@ class GameUI:
             except curses.error:
                 pass
             stdscr.refresh()
-
-            # inputs
-            put = stdscr.getch()
-            if put == curses.KEY_RESIZE:
-                curses.resize_term(*stdscr.getmaxyx())
-                continue
-            if put in (curses.KEY_UP, ord('w')):
-                try:
-                    self.engine.move_player(Direction.NORTH)
-                except ImpassableError:
-                    pass
-            elif put in (curses.KEY_DOWN, ord('s')):
-                try:
-                    self.engine.move_player(Direction.SOUTH)
-                except ImpassableError:
-                    pass
-            elif put in (curses.KEY_LEFT, ord('a')):
-                try:
-                    self.engine.move_player(Direction.WEST)
-                except ImpassableError:
-                    pass
-            elif put in (curses.KEY_RIGHT, ord('d')):
-                try:
-                    self.engine.move_player(Direction.EAST)
-                except ImpassableError:
-                    pass
-            elif put == ord('>'): # cant add yet come back to it
-                pass
-            elif put == ord('r'):
-                self.engine.reset()
-            elif put == ord('q'):
-                self._final(stdscr)
+            if self._handle_input(stdscr, stdscr.getch()):
                 break
 
     def _splash(self, stdscr):
@@ -120,25 +117,24 @@ class GameUI:
         curses.start_color()
         curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
         red = curses.color_pair(1)
-        statsTitle = "Stats"
-        pname = f"Name: {self.profile.get('player_name', '')}"
-        GP = f"Games played: {self.profile.get('games_played', 0)}"
-        maxT = f"Max treasures collected: {self.profile.get('max_treasure_collected', 0)}"
-        mostR = f"Most rooms completed: {self.profile.get('most_rooms_world_completed', 0)}"
-        LP = f"Last played: {self.profile.get('timestamp_last_played', 'Now')}"
+        stats_title = "Stats"
         end_msg = "Press any key to exit"
-        min_w = max(len(maxT), len(LP)) + 2
+        stat_lines = [
+            f"Name: {self.profile.get('player_name', '')}",
+            f"Games played: {self.profile.get('games_played', 0)}",
+            f"Max treasures collected: {self.profile.get('max_treasure_collected', 0)}",
+            f"Most rooms completed: {self.profile.get('most_rooms_world_completed', 0)}",
+            f"Last played: {self.profile.get('timestamp_last_played', 'Now')}",
+        ]
+        min_w = max(len(line) for line in stat_lines) + 2
         while True:
             if self._check_resize(stdscr, 10, min_w):
                 continue
             height, width = stdscr.getmaxyx()
             stdscr.clear()
-            stdscr.addstr(int(height / 2 - 3), int((width - len(statsTitle)) / 2), statsTitle, red)
-            stdscr.addstr(int(height / 2 - 2), int((width - len(pname)) / 2), pname)
-            stdscr.addstr(int(height / 2 - 1), int((width - len(GP)) / 2), GP)
-            stdscr.addstr(int(height / 2), int((width - len(maxT)) / 2), maxT)
-            stdscr.addstr(int(height / 2 + 1), int((width - len(mostR)) / 2), mostR)
-            stdscr.addstr(int(height / 2 + 2), int((width - len(LP)) / 2), LP)
+            stdscr.addstr(int(height / 2 - 3), int((width - len(stats_title)) / 2), stats_title, red)
+            for i, line in enumerate(stat_lines):
+                stdscr.addstr(int(height / 2 - 2 + i), int((width - len(line)) / 2), line)
             stdscr.addstr(int(height / 2 + 4), int((width - len(end_msg)) / 2), end_msg)
             stdscr.refresh()
             key = stdscr.getch()
