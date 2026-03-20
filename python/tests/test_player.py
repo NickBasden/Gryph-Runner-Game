@@ -63,6 +63,10 @@ class TestPlayer(unittest.TestCase):
     def test_has_collected_treasure_false_initially(self):
         self.assertFalse(self.player.has_collected_treasure(0))
 
+    def test_collected_treasures_list_length_matches_count(self):
+        treasures = self.player.get_collected_treasures()
+        self.assertEqual(len(treasures), self.player.get_collected_count())
+
     def test_restore_returns_to_position(self):
         room = self.player.get_room()
         x, y = self.player.get_position()
@@ -85,6 +89,14 @@ class TestPlayer(unittest.TestCase):
             for field in ("id", "name", "starting_room_id", "initial_x", "initial_y", "x", "y", "collected"):
                 self.assertIn(field, treasure)
 
+    def test_collect_increases_count(self):
+        self.engine.collect_treasure_by_id(1)
+        self.assertGreater(self.player.get_collected_count(), 0)
+
+    def test_has_collected_true_after_collect(self):
+        self.engine.collect_treasure_by_id(1)
+        self.assertTrue(self.player.has_collected_treasure(1))
+
     def test_position_changes_after_valid_move(self):
         initial_pos = self.player.get_position()
         self.engine.move_player(Direction.NORTH)
@@ -95,6 +107,16 @@ class TestPlayer(unittest.TestCase):
         self.engine.move_player(Direction.NORTH)
         self.engine.reset()
         self.assertEqual(self.player.get_room(), start_room)
+
+    def test_get_room_returns_int_after_move(self):
+        self.engine.move_player(Direction.NORTH)
+        self.assertIsInstance(self.player.get_room(), int)
+
+    def test_get_position_returns_int_after_move(self):
+        self.engine.move_player(Direction.NORTH)
+        x, y = self.player.get_position()
+        self.assertIsInstance(x, int)
+        self.assertIsInstance(y, int)
 
 
 if __name__ == "__main__":

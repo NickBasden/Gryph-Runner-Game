@@ -1,14 +1,16 @@
 import unittest
 from treasure_runner.models.game_engine import GameEngine
 from treasure_runner.bindings.bindings import Direction
-from treasure_runner.models.exceptions import ImpassableError
+from treasure_runner.models.exceptions import ImpassableError, NoSuchRoomError
+
 
 class TestGameEngine(unittest.TestCase):
 
     def setUp(self):
         self.engine = GameEngine("../assets/example_integration_run.ini")
 
-    
+    def tearDown(self):
+        self.engine.destroy()
 
     def test_move_player_valid(self):
         initial_room = self.engine.player.get_room()
@@ -41,6 +43,14 @@ class TestGameEngine(unittest.TestCase):
         self.assertIsInstance(ids, list)
         self.assertGreater(len(ids), 0)
 
+    def test_room_ids_count_matches_room_count(self):
+        self.assertEqual(len(self.engine.get_room_ids()), self.engine.get_room_count())
+
+    def test_room_dimensions_consistent(self):
+        dims1 = self.engine.get_room_dimensions()
+        dims2 = self.engine.get_room_dimensions()
+        self.assertEqual(dims1, dims2)
+
     def test_player_initial_position(self):
         x, y = self.engine.player.get_position()
         self.assertIsInstance(x, int)
@@ -55,8 +65,7 @@ class TestGameEngine(unittest.TestCase):
         self.assertEqual(len(treasures), 0)
 
     def test_collect_treasure_by_id_invalid(self):
-        from treasure_runner.models.exceptions import RoomNotFoundError
-        with self.assertRaises(RoomNotFoundError):
+        with self.assertRaises(NoSuchRoomError):
             self.engine.collect_treasure_by_id(99999)
 
     def test_reset_returns_player_to_start(self):
@@ -67,11 +76,23 @@ class TestGameEngine(unittest.TestCase):
         self.assertEqual(self.engine.player.get_room(), start_room)
         self.assertEqual(self.engine.player.get_position(), start_pos)
 
+    def test_reset_clears_collected_treasures(self):
+        self.engine.move_player(Direction.NORTH)
+        self.engine.reset()
+        self.assertEqual(self.engine.player.get_collected_count(), 0)
+
     def test_render_changes_after_move(self):
         before = self.engine.render_current_room()
         self.engine.move_player(Direction.NORTH)
         after = self.engine.render_current_room()
         self.assertNotEqual(before, after)
+
+    def test_render_same_after_reset(self):
+        before = self.engine.render_current_room()
+        self.engine.move_player(Direction.NORTH)
+        self.engine.reset()
+        after = self.engine.render_current_room()
+        self.assertEqual(before, after)
 
     def test_player_restore(self):
         room = self.engine.player.get_room()
@@ -80,6 +101,14 @@ class TestGameEngine(unittest.TestCase):
         self.engine.player.restore(room, x, y)
         self.assertEqual(self.engine.player.get_room(), room)
         self.assertEqual(self.engine.player.get_position(), (x, y))
+
+    def test_position_in_bounds(self):
+        width, height = self.engine.get_room_dimensions()
+        x, y = self.engine.player.get_position()
+        self.assertGreaterEqual(x, 0)
+        self.assertGreaterEqual(y, 0)
+        self.assertLess(x, width)
+        self.assertLess(y, height)
 
 
 if __name__ == "__main__":
