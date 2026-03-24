@@ -24,6 +24,7 @@ class GameUI:
             self.profile = {}
         else:
             self.profile = profile
+        self.message = ""
 
     def _check_resize(self, stdscr, min_h, min_w):
         """Return True and handle resize if terminal is too small, else return False."""
@@ -44,10 +45,16 @@ class GameUI:
         """Handle a keypress. Returns True if the game should exit."""
         direction = _KEY_DIRECTION.get(put)
         if direction is not None:
+            prev_count = self.engine.player.get_collected_count()
             try:
                 self.engine.move_player(direction)
+                if self.engine.player.get_collected_count() > prev_count:
+                    treasures = self.engine.player.get_collected_treasures()
+                    self.message = f"You picked up {treasures[-1]['name']}!"
+                else:
+                    self.message = ""
             except ImpassableError:
-                pass
+                self.message = "You hit a wall!"
         elif put == curses.KEY_RESIZE:
             curses.resize_term(*stdscr.getmaxyx())
         elif put == ord('r'):
@@ -76,7 +83,7 @@ class GameUI:
                stdscr.addstr(4, 0, room_str)
             except curses.error:
                 pass
-            self._draw__Side(stdscr, room_w, room_h)
+            self._draw(stdscr, room_w, room_h)
             stdscr.refresh()
             if self._handle_input(stdscr, stdscr.getch()):
                 break
@@ -143,7 +150,7 @@ class GameUI:
                 continue
             break
 
-    def _draw__Side(self, stdscr, room_w, room_h):
+    def _draw(self, stdscr, room_w, room_h):
         room_id = self.engine.player.get_room()
         legend = [
             "Game Elements",
@@ -158,12 +165,25 @@ class GameUI:
         player_name = self.profile.get("player_name", "")
         collected = self.engine.player.get_collected_count()
         try:
-            stdscr.addstr(0, 4, f"Room: {room_id}")
-            stdscr.addstr(1, 4, f"Name: {player_name}")
-            stdscr.addstr(2, 4, f"Treasure: {collected}")
-            stdscr.addstr(3, 0, "-" * (room_w +1))
+            #print headder and lines
+            stdscr.addstr(0, 3, self.message)
+            stdscr.addstr(1, 3, f"Room: {room_id}")
+            stdscr.addstr(2, 3, f"Name: {player_name}")
+            
+            stdscr.addstr(4, 0, "-" * (room_w +1))
             for row in range(1, room_h + 7):
-             stdscr.addstr(row, room_w + 1, "|")
+             stdscr.addstr(row, room_w , "|")
+            stdscr.addstr(room_h +4, 0, "-" * (room_w +1))
+            stdscr.addstr(room_h+5, 2, f"Treasure: {collected}  |  Total Rooms: {self.engine.get_room_count()}")
+            stdscr.addstr(room_h+6, 2, "Game Controls:")
+            stdscr.addstr(room_h+7, 2, "WASD OR ARROWS TO MOVE")
+            stdscr.addstr(room_h+8, 2, "q TO QUIT OR r TO RESET")
+            stdscr.addstr(room_h+9, 2, "> TO MOVE THROUGH FLOOR PORTAL")
+            stdscr.addstr(room_h+10, 2, "Gryphon Gold Rush :nbasden@uoguelph.ca")
+            
+    # player hit a wall
+
+            
 
 
            
