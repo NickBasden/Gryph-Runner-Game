@@ -205,9 +205,32 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
         return INTERNAL_ERROR;
     }
 
-    int dest_id = room_get_portal_destination(cur, new_x, new_y);
+    
+
+    return OK;
+}
+
+Status game_engine_use_portal(GameEngine *eng) {
+    if (eng == NULL) {
+        return INVALID_ARGUMENT;
+    }
+    if (eng->graph == NULL || eng->player == NULL) {
+        return INTERNAL_ERROR;
+    }
+
+    Room *cur = find_room_by_id(eng->graph, player_get_room(eng->player));
+    if (cur == NULL) {
+        return GE_NO_SUCH_ROOM;
+    }
+
+    int x = 0, y = 0;
+    if (player_get_position(eng->player, &x, &y) != OK) {
+        return INTERNAL_ERROR;
+    }
+
+    int dest_id = room_get_portal_destination(cur, x, y);
     if (dest_id == -1) {
-        return OK;
+        return ROOM_NO_PORTAL;
     }
 
     Room *dest = find_room_by_id(eng->graph, dest_id);
@@ -215,8 +238,7 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
         return GE_NO_SUCH_ROOM;
     }
 
-    int sx = 0;
-    int sy = 0;
+    int sx = 0, sy = 0;
     if (room_get_start_position(dest, &sx, &sy) != OK) {
         return INTERNAL_ERROR;
     }
@@ -227,6 +249,7 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
 
     return OK;
 }
+
 /* ============================================================
  * Metadata Queries
  * ============================================================ */
@@ -616,3 +639,5 @@ static Room *find_room_by_id(const Graph *graph, int room_id) {
     }
     return NULL;
 }
+
+
