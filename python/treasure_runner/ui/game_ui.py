@@ -1,7 +1,7 @@
 import curses
 from treasure_runner.models.game_engine import GameEngine
 from treasure_runner.bindings.bindings import Direction
-from treasure_runner.models.exceptions import ImpassableError
+from treasure_runner.models.exceptions import ImpassableError, NoPortalError
 
 _KEY_DIRECTION = {
     curses.KEY_UP: Direction.NORTH,
@@ -57,6 +57,12 @@ class GameUI:
                 self.message = "You hit a wall!"
         elif put == curses.KEY_RESIZE:
             curses.resize_term(*stdscr.getmaxyx())
+        elif put == ord('>'):
+            try:
+                self.engine.use_portal()
+                self.message = "You entered the portal!"
+            except NoPortalError:
+                self.message = "No portal here!"
         elif put == ord('r'):
             self.engine.reset()
         elif put == ord('q'):

@@ -72,6 +72,11 @@ class GameEngine:
         lib.game_engine_free_string(ctypes.cast(ids_ptr, ctypes.c_void_p))
         return res_list
 
+    def use_portal(self) -> None:
+        result = lib.game_engine_use_portal(self._eng)
+        if result != Status.OK:
+            raise status_to_exception(result, "use_portal failed")
+
     def reset(self) -> None:
         result = lib.game_engine_reset(self._eng)
         if result != Status.OK:
