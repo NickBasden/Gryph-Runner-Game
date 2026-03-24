@@ -1,7 +1,7 @@
 import unittest
 from treasure_runner.models.game_engine import GameEngine
 from treasure_runner.bindings.bindings import Direction
-from treasure_runner.models.exceptions import ImpassableError, NoSuchRoomError
+from treasure_runner.models.exceptions import ImpassableError, NoSuchRoomError, NoPortalError
 
 
 class TestGameEngine(unittest.TestCase):
@@ -101,6 +101,28 @@ class TestGameEngine(unittest.TestCase):
         self.engine.player.restore(room, x, y)
         self.assertEqual(self.engine.player.get_room(), room)
         self.assertEqual(self.engine.player.get_position(), (x, y))
+
+    def test_use_portal_no_portal(self):
+        with self.assertRaises(NoPortalError):
+            self.engine.use_portal()
+
+    def test_use_portal_changes_room(self):
+        room_str = self.engine.render_current_room()
+        lines = room_str.split('\n')
+        portal_x, portal_y = None, None
+        for y, line in enumerate(lines):
+            for x, ch in enumerate(line):
+                if ch == 'X':
+                    portal_x, portal_y = x, y
+                    break
+            if portal_x is not None:
+                break
+        if portal_x is None:
+            self.skipTest("No portal found in starting room")
+        start_room = self.engine.player.get_room()
+        self.engine.player.restore(start_room, portal_x, portal_y)
+        self.engine.use_portal()
+        self.assertNotEqual(self.engine.player.get_room(), start_room)
 
     def test_position_in_bounds(self):
         width, height = self.engine.get_room_dimensions()

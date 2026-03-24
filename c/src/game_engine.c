@@ -7,6 +7,7 @@
 
 static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y);
 static Room *find_room_by_id(const Graph *graph, int room_id);
+Status game_engine_use_portal(GameEngine *eng);
 
 
 /* ============================================================
@@ -192,7 +193,11 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
     int tile_id = -1;
     RoomTileType tile = room_classify_tile(cur, new_x, new_y, &tile_id);
     if (tile == ROOM_TILE_INVALID || tile == ROOM_TILE_WALL) {
-        return collect_treasure_at(eng, cur, current_x, current_y);
+        collect_treasure_at(eng, cur, current_x, current_y);
+        return ROOM_IMPASSABLE;
+    }
+    if (tile == ROOM_TILE_PORTAL && tile_id == -1) {
+        return ROOM_IMPASSABLE;
     }
     if (tile == ROOM_TILE_PUSHABLE) {
         Status push_status = room_try_push(cur, tile_id, dir);
@@ -223,7 +228,8 @@ Status game_engine_use_portal(GameEngine *eng) {
         return GE_NO_SUCH_ROOM;
     }
 
-    int x = 0, y = 0;
+    int x = 0;
+    int y = 0;
     if (player_get_position(eng->player, &x, &y) != OK) {
         return INTERNAL_ERROR;
     }
@@ -238,7 +244,8 @@ Status game_engine_use_portal(GameEngine *eng) {
         return GE_NO_SUCH_ROOM;
     }
 
-    int sx = 0, sy = 0;
+    int sx = 0;
+    int sy = 0;
     if (room_get_start_position(dest, &sx, &sy) != OK) {
         return INTERNAL_ERROR;
     }

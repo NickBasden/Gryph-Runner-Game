@@ -14,6 +14,16 @@ _KEY_DIRECTION = {
     ord('d'): Direction.EAST,
 }
 
+_LEGEND = [
+    "Game Elements",
+    "@ -player",
+    "# -wall",
+    "$ -treasure",
+    ". -floor",
+    "O -rock",
+    "X -portal",
+]
+
 
 class GameUI:
     def __init__(self, config_path, profile_path, profile=None):
@@ -41,6 +51,13 @@ class GameUI:
             return True
         return False
 
+    def _handle_portal_key(self):
+        try:
+            self.engine.use_portal()
+            self.message = "You entered the portal!"
+        except NoPortalError:
+            self.message = "No portal here!"
+
     def _handle_input(self, stdscr, put):
         """Handle a keypress. Returns True if the game should exit."""
         direction = _KEY_DIRECTION.get(put)
@@ -58,11 +75,7 @@ class GameUI:
         elif put == curses.KEY_RESIZE:
             curses.resize_term(*stdscr.getmaxyx())
         elif put == ord('>'):
-            try:
-                self.engine.use_portal()
-                self.message = "You entered the portal!"
-            except NoPortalError:
-                self.message = "No portal here!"
+            self._handle_portal_key()
         elif put == ord('r'):
             self.engine.reset()
         elif put == ord('q'):
@@ -79,14 +92,13 @@ class GameUI:
         self._splash(stdscr)
 
         while True:
-            
             room_w, room_h = self.engine.get_room_dimensions()
             if self._check_resize(stdscr, room_h, room_w):
                 continue
             room_str = self.engine.render_current_room()
             stdscr.clear()
             try:
-               stdscr.addstr(4, 0, room_str)
+                stdscr.addstr(4, 0, room_str)
             except curses.error:
                 pass
             self._draw(stdscr, room_w, room_h)
@@ -157,46 +169,25 @@ class GameUI:
             break
 
     def _draw(self, stdscr, room_w, room_h):
-        room_id = self.engine.player.get_room()
-        legend = [
-            "Game Elements",
-            "@ -player",
-            "# -wall",
-            "$ -treasure",
-            ". -floor",
-            "O -rock",
-            "X -portal",
-        ]
-        side_x =room_w + 4
-        player_name = self.profile.get("player_name", "")
-        collected = self.engine.player.get_collected_count()
+        side_x = room_w + 4
         try:
-            #print headder and lines
             stdscr.addstr(0, 3, self.message)
-            stdscr.addstr(1, 3, f"Room: {room_id}")
-            stdscr.addstr(2, 3, f"Name: {player_name}")
-            
-            stdscr.addstr(4, 0, "-" * (room_w +1))
+            stdscr.addstr(1, 3, f"Room: {self.engine.player.get_room()}")
+            stdscr.addstr(2, 3, f"Name: {self.profile.get('player_name', '')}")
+            stdscr.addstr(4, 0, "-" * (room_w + 1))
             for row in range(1, room_h + 7):
-             stdscr.addstr(row, room_w , "|")
-            stdscr.addstr(room_h +4, 0, "-" * (room_w +1))
-            stdscr.addstr(room_h+5, 2, f"Treasure: {collected}  |  Total Rooms: {self.engine.get_room_count()}")
-            stdscr.addstr(room_h+6, 2, "Game Controls:")
-            stdscr.addstr(room_h+7, 2, "WASD OR ARROWS TO MOVE")
-            stdscr.addstr(room_h+8, 2, "q TO QUIT OR r TO RESET")
-            stdscr.addstr(room_h+9, 2, "> TO MOVE THROUGH FLOOR PORTAL")
-            stdscr.addstr(room_h+10, 2, "Gryphon Gold Rush :nbasden@uoguelph.ca")
-            
-    # player hit a wall
-
-            
-
-
-           
+                stdscr.addstr(row, room_w, "|")
+            stdscr.addstr(room_h + 4, 0, "-" * (room_w + 1))
+            stdscr.addstr(room_h + 5, 2, f"Treasure: {self.engine.player.get_collected_count()}  |  Total Rooms: {self.engine.get_room_count()}")
+            stdscr.addstr(room_h + 6, 2, "Game Controls:")
+            stdscr.addstr(room_h + 7, 2, "WASD OR ARROWS TO MOVE")
+            stdscr.addstr(room_h + 8, 2, "q TO QUIT OR r TO RESET")
+            stdscr.addstr(room_h + 9, 2, "> TO MOVE THROUGH FLOOR PORTAL")
+            stdscr.addstr(room_h + 10, 2, "Gryphon Gold Rush :nbasden@uoguelph.ca")
         except curses.error:
             pass
-        for i, line in enumerate(legend):
+        for i, line in enumerate(_LEGEND):
             try:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
-              pass
+                pass
