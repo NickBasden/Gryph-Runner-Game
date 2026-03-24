@@ -66,15 +66,17 @@ class GameUI:
         self._splash(stdscr)
 
         while True:
+            
             room_w, room_h = self.engine.get_room_dimensions()
             if self._check_resize(stdscr, room_h, room_w):
                 continue
             room_str = self.engine.render_current_room()
             stdscr.clear()
             try:
-                stdscr.addstr(0, 0, room_str)
+               stdscr.addstr(4, 0, room_str)
             except curses.error:
                 pass
+            self._draw__Side(stdscr, room_w, room_h)
             stdscr.refresh()
             if self._handle_input(stdscr, stdscr.getch()):
                 break
@@ -140,3 +142,35 @@ class GameUI:
                 curses.resize_term(*stdscr.getmaxyx())
                 continue
             break
+
+    def _draw__Side(self, stdscr, room_w, room_h):
+        room_id = self.engine.player.get_room()
+        legend = [
+            "Game Elements",
+            "@ -player",
+            "# -wall",
+            "$ -treasure",
+            ". -floor",
+            "O -rock",
+            "X -portal",
+        ]
+        side_x =room_w + 4
+        player_name = self.profile.get("player_name", "")
+        collected = self.engine.player.get_collected_count()
+        try:
+            stdscr.addstr(0, 4, f"Room: {room_id}")
+            stdscr.addstr(1, 4, f"Name: {player_name}")
+            stdscr.addstr(2, 4, f"Treasure: {collected}")
+            stdscr.addstr(3, 0, "-" * (room_w +1))
+            for row in range(1, room_h + 7):
+             stdscr.addstr(row, room_w + 1, "|")
+
+
+           
+        except curses.error:
+            pass
+        for i, line in enumerate(legend):
+            try:
+                stdscr.addstr(1 + i, side_x, line)
+            except curses.error:
+              pass
