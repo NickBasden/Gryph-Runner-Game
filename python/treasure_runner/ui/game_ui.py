@@ -58,24 +58,29 @@ class GameUI:
         except NoPortalError:
             self.message = "No portal here!"
 
+    def _handle_move(self, stdscr, direction):
+       
+        prev_count = self.engine.player.get_collected_count()
+        try:
+            self.engine.move_player(direction)
+            if self.engine.player.get_collected_count() > prev_count:
+                treasures = self.engine.player.get_collected_treasures()
+                self.message = f"You picked up {treasures[-1]['name']}!"
+                if self.engine.player.get_collected_count() == self.engine.get_total_treasure_count():
+                    self._win(stdscr)
+                    return True
+            else:
+                self.message = ""
+        except ImpassableError:
+            self.message = "You hit a wall!"
+        return False
+
     def _handle_input(self, stdscr, put):
-        """Handle a keypress. Returns True if the game should exit."""
+       
         direction = _KEY_DIRECTION.get(put)
         if direction is not None:
-            prev_count = self.engine.player.get_collected_count()
-            try:
-                self.engine.move_player(direction)
-                if self.engine.player.get_collected_count() > prev_count:
-                    treasures = self.engine.player.get_collected_treasures()
-                    self.message = f"You picked up {treasures[-1]['name']}!"
-                    if self.engine.player.get_collected_count() == self.engine.get_total_treasure_count():
-                        self._win(stdscr)
-                        return True
-                else:
-                    self.message = ""
-            except ImpassableError:
-                self.message = "You hit a wall!"
-        elif put == curses.KEY_RESIZE:
+            return self._handle_move(stdscr, direction)
+        if put == curses.KEY_RESIZE:
             curses.resize_term(*stdscr.getmaxyx())
         elif put == ord('>'):
             self._handle_portal_key()
@@ -219,31 +224,3 @@ class GameUI:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
                 pass
-    def win (self, stdscr, room_w, room_h):
-        self._update_profile()
-        curses.start_color()
-        curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
-        red = curses.color_pair(1)
-        stat_lines = [
-            f"Name: {self.profile.get('player_name', '')}",
-            f"Games played: {self.profile.get('games_played', 0)}",
-            f"Max treasures collected: {self.profile.get('max_treasure_collected', 0)}",
-            f"Most rooms completed: {self.profile.get('most_rooms_world_completed', 0)}",
-            f"Last played: {self.profile.get('timestamp_last_played', 'Now')}",
-        ]
-        min_w = max(len(line) for line in stat_lines) + 2
-        while True:
-            if self._check_resize(stdscr, 10, min_w):
-                continue
-            height, width = stdscr.getmaxyx()
-            stdscr.clear()
-            stdscr.addstr(int(height / 2 - 3), int((width - len("Stats")) / 2), "Stats", red)
-            for i, line in enumerate(stat_lines):#https://www.w3schools.com/python/ref_func_enumerate.asp
-                stdscr.addstr(int(height / 2 - 2 + i), int((width - len(line)) / 2), line)
-            stdscr.addstr(int(height / 2 + 4), int((width - 21) / 2), "Press any key to exit")
-            stdscr.refresh()
-            key = stdscr.getch()
-            if key == curses.KEY_RESIZE:
-                curses.resize_term(*stdscr.getmaxyx())
-                continue
-            break

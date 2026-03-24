@@ -94,4 +94,3 @@ class GameEngine:
         if result != Status.OK:
             raise status_to_exception(result, f"Failed to collect treasure {treasure_id}")
 
-
