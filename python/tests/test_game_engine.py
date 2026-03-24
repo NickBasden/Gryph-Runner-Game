@@ -14,7 +14,7 @@ class TestGameEngine(unittest.TestCase):
 
     def test_move_player_valid(self):
         initial_room = self.engine.player.get_room()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         new_room = self.engine.player.get_room()
         self.assertIsInstance(new_room, int)
         self.assertGreaterEqual(new_room, 0)
@@ -71,25 +71,25 @@ class TestGameEngine(unittest.TestCase):
     def test_reset_returns_player_to_start(self):
         start_room = self.engine.player.get_room()
         start_pos = self.engine.player.get_position()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.engine.reset()
         self.assertEqual(self.engine.player.get_room(), start_room)
         self.assertEqual(self.engine.player.get_position(), start_pos)
 
     def test_reset_clears_collected_treasures(self):
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.engine.reset()
         self.assertEqual(self.engine.player.get_collected_count(), 0)
 
     def test_render_changes_after_move(self):
         before = self.engine.render_current_room()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         after = self.engine.render_current_room()
         self.assertNotEqual(before, after)
 
     def test_render_same_after_reset(self):
         before = self.engine.render_current_room()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.engine.reset()
         after = self.engine.render_current_room()
         self.assertEqual(before, after)
@@ -97,12 +97,13 @@ class TestGameEngine(unittest.TestCase):
     def test_player_restore(self):
         room = self.engine.player.get_room()
         x, y = self.engine.player.get_position()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.engine.player.restore(room, x, y)
         self.assertEqual(self.engine.player.get_room(), room)
         self.assertEqual(self.engine.player.get_position(), (x, y))
 
     def test_use_portal_no_portal(self):
+        self.engine.move_player(Direction.EAST)
         with self.assertRaises(NoPortalError):
             self.engine.use_portal()
 

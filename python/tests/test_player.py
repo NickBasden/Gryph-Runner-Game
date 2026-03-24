@@ -70,7 +70,7 @@ class TestPlayer(unittest.TestCase):
     def test_restore_returns_to_position(self):
         room = self.player.get_room()
         x, y = self.player.get_position()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.player.restore(room, x, y)
         self.assertEqual(self.player.get_room(), room)
         self.assertEqual(self.player.get_position(), (x, y))
@@ -99,21 +99,21 @@ class TestPlayer(unittest.TestCase):
 
     def test_position_changes_after_valid_move(self):
         initial_pos = self.player.get_position()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.assertNotEqual(self.player.get_position(), initial_pos)
 
     def test_room_is_consistent_after_reset(self):
         start_room = self.player.get_room()
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.engine.reset()
         self.assertEqual(self.player.get_room(), start_room)
 
     def test_get_room_returns_int_after_move(self):
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         self.assertIsInstance(self.player.get_room(), int)
 
     def test_get_position_returns_int_after_move(self):
-        self.engine.move_player(Direction.NORTH)
+        self.engine.move_player(Direction.EAST)
         x, y = self.player.get_position()
         self.assertIsInstance(x, int)
         self.assertIsInstance(y, int)
