@@ -68,6 +68,9 @@ class GameUI:
                 if self.engine.player.get_collected_count() > prev_count:
                     treasures = self.engine.player.get_collected_treasures()
                     self.message = f"You picked up {treasures[-1]['name']}!"
+                    if self.engine.player.get_collected_count() == self.engine.get_total_treasure_count():
+                        self._win(stdscr)
+                        return True
                 else:
                     self.message = ""
             except ImpassableError:
@@ -139,6 +142,31 @@ class GameUI:
         if collected > self.profile.get("max_treasure_collected", 0):
             self.profile["max_treasure_collected"] = collected
 
+    def _win(self, stdscr):
+        self._update_profile()
+        curses.start_color()
+        curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
+        yellow = curses.color_pair(2)
+        total = self.engine.get_total_treasure_count()
+        lines = [
+            "*** YOU WIN! ***",
+            f"All {total} treasures collected!",
+            "Press any key to exit",
+        ]
+        while True:
+            if self._check_resize(stdscr, 10, max(len(l) for l in lines)):
+                continue
+            height, width = stdscr.getmaxyx()
+            stdscr.clear()
+            for i, line in enumerate(lines):
+                stdscr.addstr(int(height / 2 - 1 + i), int((width - len(line)) / 2), line, yellow)
+            stdscr.refresh()
+            key = stdscr.getch()
+            if key == curses.KEY_RESIZE:
+                curses.resize_term(*stdscr.getmaxyx())
+                continue
+            break
+
     def _final(self, stdscr):
         self._update_profile()
         curses.start_color()
@@ -158,7 +186,7 @@ class GameUI:
             height, width = stdscr.getmaxyx()
             stdscr.clear()
             stdscr.addstr(int(height / 2 - 3), int((width - len("Stats")) / 2), "Stats", red)
-            for i, line in enumerate(stat_lines):
+            for i, line in enumerate(stat_lines):#https://www.w3schools.com/python/ref_func_enumerate.asp
                 stdscr.addstr(int(height / 2 - 2 + i), int((width - len(line)) / 2), line)
             stdscr.addstr(int(height / 2 + 4), int((width - 21) / 2), "Press any key to exit")
             stdscr.refresh()
@@ -178,7 +206,7 @@ class GameUI:
             for row in range(1, room_h + 7):
                 stdscr.addstr(row, room_w, "|")
             stdscr.addstr(room_h + 4, 0, "-" * (room_w + 1))
-            stdscr.addstr(room_h + 5, 2, f"Treasure: {self.engine.player.get_collected_count()}  |  Total Rooms: {self.engine.get_room_count()}")
+            stdscr.addstr(room_h + 5, 2, f"Treasure: {self.engine.player.get_collected_count()}/{self.engine.get_total_treasure_count()}  |  Total Rooms: {self.engine.get_room_count()}")
             stdscr.addstr(room_h + 6, 2, "Game Controls:")
             stdscr.addstr(room_h + 7, 2, "WASD OR ARROWS TO MOVE")
             stdscr.addstr(room_h + 8, 2, "q TO QUIT OR r TO RESET")
@@ -191,3 +219,31 @@ class GameUI:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
                 pass
+    def win (self, stdscr, room_w, room_h):
+        self._update_profile()
+        curses.start_color()
+        curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
+        red = curses.color_pair(1)
+        stat_lines = [
+            f"Name: {self.profile.get('player_name', '')}",
+            f"Games played: {self.profile.get('games_played', 0)}",
+            f"Max treasures collected: {self.profile.get('max_treasure_collected', 0)}",
+            f"Most rooms completed: {self.profile.get('most_rooms_world_completed', 0)}",
+            f"Last played: {self.profile.get('timestamp_last_played', 'Now')}",
+        ]
+        min_w = max(len(line) for line in stat_lines) + 2
+        while True:
+            if self._check_resize(stdscr, 10, min_w):
+                continue
+            height, width = stdscr.getmaxyx()
+            stdscr.clear()
+            stdscr.addstr(int(height / 2 - 3), int((width - len("Stats")) / 2), "Stats", red)
+            for i, line in enumerate(stat_lines):#https://www.w3schools.com/python/ref_func_enumerate.asp
+                stdscr.addstr(int(height / 2 - 2 + i), int((width - len(line)) / 2), line)
+            stdscr.addstr(int(height / 2 + 4), int((width - 21) / 2), "Press any key to exit")
+            stdscr.refresh()
+            key = stdscr.getch()
+            if key == curses.KEY_RESIZE:
+                curses.resize_term(*stdscr.getmaxyx())
+                continue
+            break

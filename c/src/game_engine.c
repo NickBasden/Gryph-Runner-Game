@@ -8,6 +8,7 @@
 static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y);
 static Room *find_room_by_id(const Graph *graph, int room_id);
 Status game_engine_use_portal(GameEngine *eng);
+Status game_engine_total_treasures(const GameEngine *eng, int *count_out);
 
 
 /* ============================================================
@@ -645,6 +646,34 @@ static Room *find_room_by_id(const Graph *graph, int room_id) {
         }
     }
     return NULL;
+}
+
+Status game_engine_total_treasures(const GameEngine *eng, int *count_out){
+    /* Validate inputs */
+    if (eng == NULL) {
+        return INVALID_ARGUMENT;
+    }
+    if (count_out == NULL) {
+        return NULL_POINTER;
+    }
+
+    /* Fetch all room payloads from the graph */
+    const void * const *payloads = NULL;
+    int room_count = 0;
+    if (graph_get_all_payloads(eng->graph, &payloads, &room_count) != GRAPH_STATUS_OK) {
+        return INTERNAL_ERROR;
+    }
+
+    /* Sum treasure_count across every room */
+    int total = 0;
+    for (int i = 0; i < room_count; i++) {
+        const Room *r = (const Room *)payloads[i];
+        if (r != NULL) {
+            total += r->treasure_count;
+        }
+    }
+    *count_out = total;
+    return OK;
 }
 
 

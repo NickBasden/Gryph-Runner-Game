@@ -203,6 +203,10 @@ lib.game_engine_collect_treasure_by_id.argtypes = [GameEngine, ctypes.c_int]
 lib.destroy_treasure.restype = None
 lib.destroy_treasure.argtypes = [ctypes.POINTER(Treasure)]
 
+lib.game_engine_total_treasures.restype = ctypes.c_int
+lib.game_engine_total_treasures.argtypes = [GameEngine, ctypes.POINTER(ctypes.c_int)]
+
+
 # ============================================================
 # Memory Management
 # ============================================================

@@ -82,7 +82,16 @@ class GameEngine:
         if result != Status.OK:
             raise status_to_exception(result, f"Failed to reset: {result}")
 
+    def get_total_treasure_count(self) -> int:
+        count = ctypes.c_int()
+        result = lib.game_engine_total_treasures(self._eng, ctypes.byref(count))
+        if result != Status.OK:
+            raise status_to_exception(result, "get_total_treasure_count failed")
+        return count.value
+
     def collect_treasure_by_id(self, treasure_id: int) -> None:
         result = lib.game_engine_collect_treasure_by_id(self._eng, treasure_id)
         if result != Status.OK:
             raise status_to_exception(result, f"Failed to collect treasure {treasure_id}")
+
+
