@@ -1,0 +1,82 @@
+Evaluation of nbasden for A3
+
+
+********************
+ *Grading Summary*
+ ********************
+
+Build: FAILED (submission did not compile)
+Total Score (before penalty): 0/100
+Late penalty: -0 mark(s). Adjusted grade: 0/100
+
+********************
+ *Grading Details*
+ ********************
+
+=== Compilation Check ===
+Running 'make dist' to build libbackend.so...
+Running make dist...
+Using libpuzzlegen-linux-amd64.so
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/game_engine.c -o build/game_engine.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/graph.c -o build/graph.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/player.c -o build/player.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/room.c -o build/room.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/world_loader.c -o build/world_loader.o
+gcc -shared -o lib/libbackend.so \
+    build/game_engine.o build/graph.o build/player.o build/room.o build/world_loader.o \
+    -L../dist -lpuzzlegen -lm \
+    -Wl,-rpath,'$ORIGIN'
+✓ Built lib/libbackend.so
+✓ Student code compiled successfully
+
+Running student test build...
+tests/test_game_engine.c: In function ‘game_engine_suite’:
+tests/test_game_engine.c:207:21: warning: implicit declaration of function ‘game_engine_undo_move’; did you mean ‘game_engine_render_room’? [-Wimplicit-function-declaration]
+  207 |     Status status = game_engine_undo_move(eng);
+      |                     ^~~~~~~~~~~~~~~~~~~~~
+      |                     game_engine_render_room
+tests/test_game_engine.c: In function ‘test_undo_move_after_move_fn’:
+tests/test_game_engine.c:221:5: warning: implicit declaration of function ‘player_get_position’ [-Wimplicit-function-declaration]
+  221 |     player_get_position(p, &x2, &y2);
+      |     ^~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c: In function ‘test_use_portal_null_fn’:
+tests/test_game_engine.c:238:21: warning: implicit declaration of function ‘game_engine_use_portal’; did you mean ‘game_engine_suite’? [-Wimplicit-function-declaration]
+  238 |     Status status = game_engine_use_portal(NULL);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+      |                     game_engine_suite
+tests/test_game_engine.c: In function ‘test_total_treasures_fn’:
+tests/test_game_engine.c:255:21: warning: implicit declaration of function ‘game_engine_total_treasures’ [-Wimplicit-function-declaration]
+  255 |     Status status = game_engine_total_treasures(eng, &total);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c: At top level:
+tests/test_game_engine.c:314:8: error: redefinition of ‘game_engine_suite’
+  314 | Suite *game_engine_suite(void) {
+      |        ^~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:204:8: note: previous definition of ‘game_engine_suite’ with type ‘Suite *(void)’
+  204 | Suite *game_engine_suite(void) {
+      |        ^~~~~~~~~~~~~~~~~
+In file included from tests/test_game_engine.c:1:
+tests/test_game_engine.c: In function ‘game_engine_suite’:
+tests/test_game_engine.c:331:24: error: ‘test_undo_move_no_history’ undeclared (first use in this function)
+  331 |     tcase_add_test(tc, test_undo_move_no_history);
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:331:24: note: each undeclared identifier is reported only once for each function it appears in
+make: *** [Makefile:109: build/tests/test_runner] Error 1
+
+Compilation check FAILED (non-zero exit code).
+
