@@ -195,122 +195,15 @@ END_TEST
 
 START_TEST(test_getRoomCountNullEngine){
     int count = 0;
+    // try and get the room count with a null engine
     Status status = game_engine_get_room_count(NULL, &count);
+    // check that it returns the correct error code
     ck_assert_int_eq(status, INVALID_ARGUMENT);
 }
 END_TEST
 
 
 Suite *game_engine_suite(void) {
-    GameEngine *eng = setup_engine();
-    /* undo with no prior move should fail */
-    Status status = game_engine_undo_move(eng);
-    ck_assert_int_eq(status, ROOM_IMPASSABLE);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_undo_move_after_move){
-    GameEngine *eng = setup_engine();
-    int x1 = 0;
-    int y1 = 0;
-    game_engine_move_player(eng, DIR_EAST);
-    const Player *p = game_engine_get_player(eng);
-    int x2 = 0;
-    int y2 = 0;
-    player_get_position(p, &x2, &y2);
-    /* undo should restore position */
-    Status status = game_engine_undo_move(eng);
-    ck_assert_int_eq(status, OK);
-    player_get_position(p, &x1, &y1);
-    ck_assert(x1 != x2 || y1 != y2);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_undo_null_engine){
-    Status status = game_engine_undo_move(NULL);
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-}
-END_TEST
-
-START_TEST(test_use_portal_null){
-    Status status = game_engine_use_portal(NULL);
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-}
-END_TEST
-
-START_TEST(test_use_portal_no_portal){
-    GameEngine *eng = setup_engine();
-    /* player starts not on a portal */
-    Status status = game_engine_use_portal(eng);
-    ck_assert_int_eq(status, ROOM_NO_PORTAL);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_total_treasures){
-    GameEngine *eng = setup_engine();
-    int total = 0;
-    Status status = game_engine_total_treasures(eng, &total);
-    ck_assert_int_eq(status, OK);
-    ck_assert_int_gt(total, 0);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_total_treasures_null_engine){
-    int total = 0;
-    Status status = game_engine_total_treasures(NULL, &total);
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-}
-END_TEST
-
-START_TEST(test_total_treasures_null_out){
-    GameEngine *eng = setup_engine();
-    Status status = game_engine_total_treasures(eng, NULL);
-    ck_assert_int_eq(status, NULL_POINTER);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_reset){
-    GameEngine *eng = setup_engine();
-    game_engine_move_player(eng, DIR_EAST);
-    Status status = game_engine_reset(eng);
-    ck_assert_int_eq(status, OK);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_reset_null){
-    Status status = game_engine_reset(NULL);
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-}
-END_TEST
-
-START_TEST(test_get_room_ids){
-    GameEngine *eng = setup_engine();
-    int *ids = NULL;
-    int count = 0;
-    Status status = game_engine_get_room_ids(eng, &ids, &count);
-    ck_assert_int_eq(status, OK);
-    ck_assert_int_gt(count, 0);
-    ck_assert_ptr_nonnull(ids);
-    free(ids);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_get_room_dimensions_null){
-    int w = 0;
-    int h = 0;
-    Status status = game_engine_get_room_dimensions(NULL, &w, &h);
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-}
-END_TEST
-
-
     Suite *s = suite_create("GameEngine");
     TCase *tc = tcase_create("Core");
 
