@@ -1,12 +1,7 @@
 #include <check.h>
 #include <stdlib.h>
 #include "game_engine.h"
-#include "player.h"
 #include "types.h"
-
-Status game_engine_undo_move(GameEngine *eng);
-Status game_engine_use_portal(GameEngine *eng);
-Status game_engine_total_treasures(const GameEngine *eng, int *count_out);
 
 //ADD For A2
 // Move player in invalid dir
@@ -205,7 +200,8 @@ START_TEST(test_getRoomCountNullEngine){
 }
 END_TEST
 
-START_TEST(test_undo_move_no_history){
+
+Suite *game_engine_suite(void) {
     GameEngine *eng = setup_engine();
     /* undo with no prior move should fail */
     Status status = game_engine_undo_move(eng);
