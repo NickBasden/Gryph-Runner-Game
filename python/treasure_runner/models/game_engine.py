@@ -98,3 +98,30 @@ class GameEngine:
         result = lib.game_engine_undo_move(self._eng)
         if result != Status.OK:
             raise status_to_exception(result, "undo_move failed")
+
+    def get_charset(self) -> dict:
+        wall = ctypes.c_char()
+        floor_ch = ctypes.c_char()
+        player = ctypes.c_char()
+        pushable = ctypes.c_char()
+        treasure = ctypes.c_char()
+        portal = ctypes.c_char()
+        result = lib.game_engine_get_charset(
+            self._eng,
+            ctypes.byref(wall),
+            ctypes.byref(floor_ch),
+            ctypes.byref(player),
+            ctypes.byref(pushable),
+            ctypes.byref(treasure),
+            ctypes.byref(portal),
+        )
+        if result != Status.OK:
+            raise RuntimeError("Failed to get charset")
+        return {
+            'wall': wall.value.decode(),
+            'floor': floor_ch.value.decode(),
+            'player': player.value.decode(),
+            'pushable': pushable.value.decode(),
+            'treasure': treasure.value.decode(),
+            'portal': portal.value.decode(),
+        }

@@ -14,17 +14,6 @@ _KEY_DIRECTION = {
     ord('d'): Direction.EAST,
 }
 
-_LEGEND = [
-    "Game Elements",
-    "@ -player",
-    "# -wall",
-    "$ -treasure",
-    ". -floor",
-    "O -rock",
-    "X -portal",
-]
-
-
 class GameUI:
     def __init__(self, config_path, profile_path, profile=None):
         self.config_path = config_path
@@ -35,6 +24,16 @@ class GameUI:
         else:
             self.profile = profile
         self.message = ""
+        cs = self.engine.get_charset()
+        self._legend = [
+            "Game Elements",
+            f"{cs['player']} -player",
+            f"{cs['wall']} -wall",
+            f"{cs['treasure']} -treasure",
+            f"{cs['floor']} -floor",
+            f"{cs['pushable']} -rock",
+            f"{cs['portal']} -portal",
+        ]
 
     def _check_resize(self, stdscr, min_h, min_w):
         """Return True and handle resize if terminal is too small, else return False."""
@@ -228,7 +227,7 @@ class GameUI:
             stdscr.addstr(room_h + 10, 2, "Gryphon Gold Rush :nbasden@uoguelph.ca")
         except curses.error:
             pass
-        for i, line in enumerate(_LEGEND):
+        for i, line in enumerate(self._legend):
             try:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:

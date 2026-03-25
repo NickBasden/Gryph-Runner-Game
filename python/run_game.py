@@ -58,7 +58,7 @@ def save(pro, engine, data):
 def load(pro):
     path = Path(pro)
     if not path.exists():
-        name = input("Enter player name: ").strip()
+        name = input("Enter player name: ")
         return {
             "player_name": name,
             "games_played": 0,

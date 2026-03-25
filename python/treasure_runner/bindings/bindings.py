@@ -209,6 +209,17 @@ lib.destroy_treasure.argtypes = [ctypes.POINTER(Treasure)]
 lib.game_engine_total_treasures.restype = ctypes.c_int
 lib.game_engine_total_treasures.argtypes = [GameEngine, ctypes.POINTER(ctypes.c_int)]
 
+lib.game_engine_get_charset.restype = ctypes.c_int
+lib.game_engine_get_charset.argtypes = [
+    GameEngine,
+    ctypes.POINTER(ctypes.c_char),
+    ctypes.POINTER(ctypes.c_char),
+    ctypes.POINTER(ctypes.c_char),
+    ctypes.POINTER(ctypes.c_char),
+    ctypes.POINTER(ctypes.c_char),
+    ctypes.POINTER(ctypes.c_char),
+]
+
 
 # ============================================================
 # Memory Management

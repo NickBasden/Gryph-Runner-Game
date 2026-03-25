@@ -17,5 +17,10 @@ By placing my name below, I affirm that:
 Digital Signature (type your full name):  nicholas Basden
 Date:  march 27th 2026
 
+Sources:
+https://www.w3schools.com/c/ref_string_strtok.php for strtok 
+https://docs.python.org/3/library/json.html for json load and dump 
+https://docs.python.org/3/library/curses.html and lecture slides for curses
+
 
 

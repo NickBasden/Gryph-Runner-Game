@@ -15,6 +15,7 @@ Status player_uncollect(Player *p, int treasure_id);
 static void undo_clear(void);
 static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, int *push_id, int *push_x, int *push_y);
 static void undo_save(int px, int py, int proom, int tid, int tx, int ty,int push_id, int push_x, int push_y);
+Status game_engine_get_charset(const GameEngine *eng,char *wall_out,char *floor_out,char *player_out,char *pushable_out,char *treasure_out, char *portal_out) ;
 
 /* ============================================================
  * Creation & Destruction
@@ -735,7 +736,7 @@ static void undo_save(int px, int py, int proom, int tid, int tx, int ty,int pus
     (void)fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d", px, py, proom, tid, tx, ty, push_id, push_x, push_y);
     (void)fclose(f);
 }
-
+// https://www.w3schools.com/c/ref_string_strtok.php
 static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, int *push_id, int *push_x, int *push_y) {
     char buf[128];
     FILE *f = fopen("undo.csv", "r");
@@ -745,11 +746,25 @@ static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, i
         return 0;
     }
     (void)fclose(f);
+    //p goes through the buffer
+    char *p = buf;
+    char *end = NULL;
     int vals[9];
-    (void)sscanf(buf, "%d,%d,%d,%d,%d,%d,%d,%d,%d",
-        &vals[0], &vals[1], &vals[2],
-        &vals[3], &vals[4], &vals[5],
-        &vals[6], &vals[7], &vals[8]);
+    for (int i = 0; i < 9; i++) {
+        // parse the next int e
+        vals[i] = (int)strtol(p, &end, 10);
+        // if end == p, no digits were consumed — file is malformed */
+        if (end == p){
+
+         return 0;
+        }
+        // advance past the parsed number 
+        p = end;
+        // skip the comma separator between values 
+        if (*p == ',') {
+            p++;
+    }
+}
     *px = vals[0]; *py = vals[1]; *proom = vals[2];
     *tid = vals[3]; *tx = vals[4]; *ty = vals[5];
     *push_id = vals[6]; *push_x = vals[7]; *push_y = vals[8];
@@ -758,6 +773,21 @@ static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, i
 
 static void undo_clear(void) {
     (void)remove("undo.csv");
+}
+
+Status game_engine_get_charset(const GameEngine *eng,char *wall_out,char *floor_out,char *player_out,char *pushable_out,char *treasure_out, char *portal_out) {
+    if (eng == NULL) {
+        return INVALID_ARGUMENT;
+    }
+    
+    if (floor_out)  *floor_out = eng->charset.floor;
+    if (player_out) *player_out = eng->charset.player;
+    if (pushable_out) *pushable_out = eng->charset.pushable;
+    if (treasure_out) *treasure_out = eng->charset.treasure;
+   
+    if (wall_out) *wall_out  = eng->charset.wall;
+    if (portal_out) *portal_out = eng->charset.portal;
+    return OK;
 }
 
 
