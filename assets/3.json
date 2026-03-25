@@ -1,0 +1,13 @@
+{
+  "player_name": "3",
+  "games_played": 1,
+  "max_treasure_collected": 0,
+  "most_rooms_world_completed": 0,
+  "timestamp_last_played": "2026-03-25T16:45:03.196110+00:00",
+  "last_room": 0,
+  "last_position": {
+    "x": 1,
+    "y": 5
+  },
+  "collected_treasure_ids": []
+}

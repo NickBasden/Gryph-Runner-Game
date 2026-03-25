@@ -117,7 +117,12 @@ class GameUI:
             stdscr.refresh()
             if self._handle_input(stdscr, stdscr.getch()):
                 break
-
+#To do list:
+ #players can reset the current room to its initial state returning all pushables and treasures to
+#their original positions within that room while preserving the state of all other rooms and the player’s overall
+#treasure count from other rooms. This allows players to recover from mistakes without restarting the entire
+#game.
+#also need to add undo to ui and add more tests for everything
     def _splash(self, stdscr):
         curses.start_color()
         curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)

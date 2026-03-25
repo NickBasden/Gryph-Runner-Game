@@ -3,6 +3,7 @@
 #include "world_loader.h"
 #include "player.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include "graph.h"
 
 static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y);
@@ -11,20 +12,30 @@ Status game_engine_use_portal(GameEngine *eng);
 Status game_engine_total_treasures(const GameEngine *eng, int *count_out);
 Status player_uncollect(Player *p, int treasure_id);
 
-typedef struct {
-    int tID;
-    int T_x;
-    int T_y;
-    int P_x;
-    int P_y;
-    int P_room;
-    int push_x;
-    int push_y;
-    int push_id;
-} undo;
+#define UNDO_FILE "/tmp/ge_undo.json"
 
-static undo last_move;
-static bool has_undo = false;
+static void undo_save(int px, int py, int proom, int tid, int tx, int ty,
+                      int push_id, int push_x, int push_y) {
+    FILE *f = fopen(UNDO_FILE, "w");
+    if (f == NULL) return;
+    fprintf(f, "%d %d %d %d %d %d %d %d %d",
+            px, py, proom, tid, tx, ty, push_id, push_x, push_y);
+    fclose(f);
+}
+
+static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty,
+                     int *push_id, int *push_x, int *push_y) {
+    FILE *f = fopen(UNDO_FILE, "r");
+    if (f == NULL) return 0;
+    int ok = fscanf(f, "%d %d %d %d %d %d %d %d %d",
+                    px, py, proom, tid, tx, ty, push_id, push_x, push_y) == 9;
+    fclose(f);
+    return ok;
+}
+
+static void undo_clear(void) {
+    remove(UNDO_FILE);
+}
 /* ============================================================
  * Creation & Destruction
  * ============================================================ */
@@ -185,12 +196,9 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
     if (player_get_position(eng->player, &current_x, &current_y) != OK) {
         return INTERNAL_ERROR;
     }
-    last_move.P_x    = current_x;
-last_move.P_y    = current_y;
-last_move.P_room = player_get_room(eng->player);
-last_move.tID    = -1;   /* no treasure collected yet */
-last_move.push_id = -1;  /* no pushable moved yet */
-has_undo = true;
+    int snap_px = current_x;
+    int snap_py = current_y;
+    int snap_proom = player_get_room(eng->player);
     int new_x = current_x;
     int new_y = current_y;
     if (dir == DIR_NORTH) {
@@ -207,10 +215,7 @@ has_undo = true;
     int tid = room_get_treasure_at(cur, new_x, new_y);
 
     if (tid >= 0) {
-        last_move.tID = tid;
-last_move.T_x = new_x;
-last_move.T_y = new_y;
-
+        undo_save(snap_px, snap_py, snap_proom, tid, new_x, new_y, -1, 0, 0);
         Status s = collect_treasure_at(eng, cur, new_x, new_y);
         if (s != OK) return s;
         return player_set_position(eng->player, new_x, new_y);
@@ -225,21 +230,20 @@ last_move.T_y = new_y;
         return ROOM_IMPASSABLE;
     }
     if (tile == ROOM_TILE_PUSHABLE) {
-        last_move.push_id = tile_id;
-last_move.push_x  = cur->pushables[tile_id].x;
-last_move.push_y  = cur->pushables[tile_id].y;
-
+        int old_push_x = cur->pushables[tile_id].x;
+        int old_push_y = cur->pushables[tile_id].y;
         Status push_status = room_try_push(cur, tile_id, dir);
         if (push_status != OK) {
             return ROOM_IMPASSABLE;
         }
+        undo_save(snap_px, snap_py, snap_proom, -1, 0, 0, tile_id, old_push_x, old_push_y);
+    } else {
+        undo_save(snap_px, snap_py, snap_proom, -1, 0, 0, -1, 0, 0);
     }
 
     if (player_set_position(eng->player, new_x, new_y) != OK) {
         return INTERNAL_ERROR;
     }
-
-    
 
     return OK;
 }
@@ -708,34 +712,40 @@ Status game_engine_undo_move(GameEngine *eng) {
     if (eng == NULL) {
         return INVALID_ARGUMENT;
     }
-    if (!has_undo) {
+    int px = 0;
+    int py = 0;
+    int proom = 0;
+    int tid = 0;
+    int tx = 0;
+    int ty = 0;
+    int push_id = 0;
+    int push_x = 0;
+    int push_y = 0;
+    if (!undo_load(&px, &py, &proom, &tid, &tx, &ty, &push_id, &push_x, &push_y)) {
         return ROOM_IMPASSABLE;
     }
     Room *cur = find_room_by_id(eng->graph, player_get_room(eng->player));
-if (cur == NULL) {
-    return GE_NO_SUCH_ROOM;
-}
-
-    player_move_to_room(eng->player, last_move.P_room);
-    player_set_position(eng->player, last_move.P_x, last_move.P_y);
-    has_undo = true;
-    if (last_move.push_id != -1) {
-    cur->pushables[last_move.push_id].x = last_move.push_x;
-    cur->pushables[last_move.push_id].y = last_move.push_y;
-}
-if (last_move.tID != -1) {
-    for (int i = 0; i < cur->treasure_count; i++) {
-        if (cur->treasures[i].id == last_move.tID) {
-            cur->treasures[i].collected = false;
-            cur->treasures[i].x = last_move.T_x;
-            cur->treasures[i].y = last_move.T_y;
-            break;
-        }
+    if (cur == NULL) {
+        return GE_NO_SUCH_ROOM;
     }
-    player_uncollect(eng->player, last_move.tID);
-}
-
-
+    player_move_to_room(eng->player, proom);
+    player_set_position(eng->player, px, py);
+    if (push_id != -1) {
+        cur->pushables[push_id].x = push_x;
+        cur->pushables[push_id].y = push_y;
+    }
+    if (tid != -1) {
+        for (int i = 0; i < cur->treasure_count; i++) {
+            if (cur->treasures[i].id == tid) {
+                cur->treasures[i].collected = false;
+                cur->treasures[i].x = tx;
+                cur->treasures[i].y = ty;
+                break;
+            }
+        }
+        player_uncollect(eng->player, tid);
+    }
+    undo_clear();
     return OK;
 }
 
