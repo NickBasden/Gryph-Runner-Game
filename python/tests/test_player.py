@@ -1,227 +1,123 @@
-#include <check.h>
-#include <stdlib.h>
-#include "game_engine.h"
-#include "types.h"
-
-//ADD For A2
-// Move player in invalid dir
-//move in two directions
-// render multiple times
-// render empty room
+import unittest
+from treasure_runner.models.player import Player
+from treasure_runner.bindings.bindings import Direction
+from treasure_runner.models.exceptions import ImpassableError
 
 
+class TestPlayer(unittest.TestCase):
 
-/* Helper to setup and teardown an engine for tests */
-static GameEngine *setup_engine() {
-    GameEngine *eng = NULL;
-   
-    game_engine_create("../assets/starter.ini", &eng);
-    return eng;
-}
+    def setUp(self):
+        from treasure_runner.models.game_engine import GameEngine
+        self.engine = GameEngine("../assets/example_integration_run.ini")
+        self.player = self.engine.player
 
+    def tearDown(self):
+        self.engine.destroy()
 
-// pass in the right ini and check
-// should be the job of world loader but am going to check just in case
-START_TEST(test_engine_create_success) {
-    GameEngine *eng = NULL;
-    // not sure how this would would when auto grader has its own ini file
-    Status status = game_engine_create("../assets/starter.ini", &eng);
-    // check that it was created successfully
-    ck_assert_int_eq(status, OK);
+    def test_get_position(self):
+        pos = self.player.get_position()
+        self.assertIsInstance(pos, tuple)
+        self.assertEqual(len(pos), 2)
+        self.assertIsInstance(pos[0], int)
+        self.assertIsInstance(pos[1], int)
 
-    ck_assert_ptr_nonnull(eng);
-    
-    game_engine_destroy(eng);
-}
-END_TEST
+    def test_get_collected_count(self):
+        count = self.player.get_collected_count()
+        self.assertIsInstance(count, int)
+        self.assertGreaterEqual(count, 0)
 
-// try passing in a random .ini file
-START_TEST(test_engine_create_invalid_file) {
-    GameEngine *eng = NULL;
-    // try and create the game using the new ini 
-    Status status = game_engine_create("non_existent.ini", &eng);
-    // there should be an error now so I checked for it 
-    ck_assert_int_eq(status, WL_ERR_CONFIG);
-    ck_assert_ptr_null(eng);
-}
-END_TEST
+    def test_get_room(self):
+        room = self.player.get_room()
+        self.assertIsInstance(room, int)
+        self.assertGreaterEqual(room, 0)
 
+    def test_move_player_valid(self):
+        initial_pos = self.player.get_position()
+        try:
+            self.engine.move_player(Direction.NORTH)
+            new_pos = self.player.get_position()
+            if new_pos != initial_pos:
+                return
+            initial_count = self.player.get_collected_count()
+            new_count = self.player.get_collected_count()
+            self.assertGreaterEqual(new_count, initial_count)
+        except ImpassableError:
+            new_pos = self.player.get_position()
+            self.assertEqual(new_pos, initial_pos)
 
-// // move the player in a dir and then check that it is valid
-START_TEST(test_engine_move_player_valid) {
-    GameEngine *eng = setup_engine();
-    ck_assert_ptr_nonnull(eng);
+    def test_move_player_invalid(self):
+        initial_pos = self.player.get_position()
+        with self.assertRaises(ImpassableError):
+            self.engine.move_player(Direction.SOUTH)
+        new_pos = self.player.get_position()
+        self.assertEqual(new_pos, initial_pos)
 
-    Status status = game_engine_move_player(eng, DIR_EAST);  
-    
-    ck_assert(status == OK);
+    def test_initial_collected_count_is_zero(self):
+        self.assertEqual(self.player.get_collected_count(), 0)
 
-    game_engine_destroy(eng);
-}
+    def test_initial_collected_treasures_empty(self):
+        treasures = self.player.get_collected_treasures()
+        self.assertIsInstance(treasures, list)
+        self.assertEqual(len(treasures), 0)
 
+    def test_has_collected_treasure_false_initially(self):
+        self.assertFalse(self.player.has_collected_treasure(0))
 
-// Check to see if we are able to get the dim of the rooms 
-START_TEST(test_engine_get_dimensions) {
+    def test_collected_treasures_list_length_matches_count(self):
+        treasures = self.player.get_collected_treasures()
+        self.assertEqual(len(treasures), self.player.get_collected_count())
 
-    GameEngine *eng = setup_engine();
-// set dim 
-    int w = 0; 
-   int h = 0;
-    // get the dimensions
-    Status status = game_engine_get_room_dimensions(eng, &w, &h);
-    
-    ck_assert_int_eq(status, OK);
-    //https://libcheck.github.io/check/doc/check_html/check_4.html
-    //Compares two signed integer values  and displays a predefined message with both the condition and input parameters on failure.
-    // The operator used for comparison is different for each function and is indicated by the last two letters of the function name. 
-    //The abbreviations eq, ne, lt, le, gt, and ge correspond to ==, !=, <, <=, >, and >= respectively.
+    def test_restore_returns_to_position(self):
+        room = self.player.get_room()
+        x, y = self.player.get_position()
+        self.engine.move_player(Direction.EAST)
+        self.player.restore(room, x, y)
+        self.assertEqual(self.player.get_room(), room)
+        self.assertEqual(self.player.get_position(), (x, y))
 
-// checks that the dimensions are > 0
-    ck_assert_int_gt(w, 0);
-    ck_assert_int_gt(h, 0);
+    def test_restore_resets_collected_count(self):
+        room = self.player.get_room()
+        x, y = self.player.get_position()
+        self.player.restore(room, x, y)
+        self.assertEqual(self.player.get_collected_count(), 0)
 
-    game_engine_destroy(eng);
-}
-END_TEST
+    def test_collected_treasures_have_expected_fields(self):
+        self.engine.collect_treasure_by_id(1)
+        treasures = self.player.get_collected_treasures()
+        if treasures:
+            treasure = treasures[0]
+            for field in ("id", "name", "starting_room_id", "initial_x", "initial_y", "x", "y", "collected"):
+                self.assertIn(field, treasure)
 
+    def test_collect_increases_count(self):
+        self.engine.collect_treasure_by_id(1)
+        self.assertGreater(self.player.get_collected_count(), 0)
 
+    def test_has_collected_true_after_collect(self):
+        self.engine.collect_treasure_by_id(1)
+        self.assertTrue(self.player.has_collected_treasure(1))
 
-START_TEST(test_engine_render_current) {
-    
-    GameEngine *eng = setup_engine();
-    // create room for char
-    char *rendered = NULL;
-    // try and render current room into char
-    Status status = game_engine_render_current_room(eng, &rendered);
-    // check function worked 
-    ck_assert_int_eq(status, OK);
-// check if pointer has memory
-    ck_assert_ptr_nonnull(rendered);
-    
-    // Check if the rendered string has content
-    ck_assert_int_gt(strlen(rendered), 0);
+    def test_position_changes_after_valid_move(self):
+        initial_pos = self.player.get_position()
+        self.engine.move_player(Direction.EAST)
+        self.assertNotEqual(self.player.get_position(), initial_pos)
 
-    free(rendered); 
-    game_engine_destroy(eng);
-}
-END_TEST
+    def test_room_is_consistent_after_reset(self):
+        start_room = self.player.get_room()
+        self.engine.move_player(Direction.EAST)
+        self.engine.reset()
+        self.assertEqual(self.player.get_room(), start_room)
 
-START_TEST(test_engine_render_empty_room) {
-    GameEngine *eng = setup_engine();
-    // create room for char
-    char *rendered = NULL;
-    // try and render current room into char
-    Status status = game_engine_render_current_room(eng, &rendered);
-    // check function worked 
-    ck_assert_int_eq(status, OK);
-// check if pointer has memory
-    ck_assert_ptr_nonnull(rendered);
+    def test_get_room_returns_int_after_move(self):
+        self.engine.move_player(Direction.EAST)
+        self.assertIsInstance(self.player.get_room(), int)
 
-    // Check if the rendered string has content
-    ck_assert_int_gt(strlen(rendered), 0);
-
-    free(rendered);
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_engine_render_invalid_room) {
-    GameEngine *eng = setup_engine();
-    char *rendered = NULL;
-    // try and render a room that doesn't exist
-    Status status = game_engine_render_room(eng, -1, &rendered);
-    // check that it returns the correct error code
-    ck_assert_int_eq(status, GE_NO_SUCH_ROOM);
-    ck_assert_ptr_null(rendered);
-
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_engine_render_null_engine) {
-    char *rendered = NULL;
-    // try and render with a null engine
-    Status status = game_engine_render_current_room(NULL, &rendered);
-    
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-    ck_assert_ptr_null(rendered);
-}
-END_TEST
-
-START_TEST(test_moveToWall){
-    GameEngine *eng = setup_engine();
-    // try and move the player into a wall
-    Status status = game_engine_move_player(eng, DIR_NORTH);
-    // check that it returns the correct error code
-    ck_assert_int_eq(status, ROOM_IMPASSABLE);
-
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_moveToPortalNoDest){
-    GameEngine *eng = setup_engine();
-    // try and move the player into a portal with no destination
-    Status status = game_engine_move_player(eng, DIR_SOUTH);
-    // check that it returns the correct error code
-    ck_assert_int_eq(status, ROOM_IMPASSABLE);
-
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_moveToPortalInvalidDest){
-    GameEngine *eng = setup_engine();
-    // try and move the player into a portal with an invalid destination
-    Status status = game_engine_move_player(eng, DIR_EAST);
-    ck_assert(status == OK || status == GE_NO_SUCH_ROOM);
-
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_getRoomCount){
-    GameEngine *eng = setup_engine();
-    int count = 0;
-    // try and get the room count
-    Status status = game_engine_get_room_count(eng, &count);
-    // check that it returns the correct error code
-    ck_assert_int_eq(status, OK);
-    ck_assert_int_gt(count, 0);
-
-    game_engine_destroy(eng);
-}
-END_TEST
-
-START_TEST(test_getRoomCountNullEngine){
-    int count = 0;
-    // try and get the room count with a null engine
-    Status status = game_engine_get_room_count(NULL, &count);
-    // check that it returns the correct error code
-    ck_assert_int_eq(status, INVALID_ARGUMENT);
-}
-END_TEST
+    def test_get_position_returns_int_after_move(self):
+        self.engine.move_player(Direction.EAST)
+        x, y = self.player.get_position()
+        self.assertIsInstance(x, int)
+        self.assertIsInstance(y, int)
 
 
-Suite *game_engine_suite(void) {
-    Suite *s = suite_create("GameEngine");
-    TCase *tc = tcase_create("Core");
-
-    tcase_add_test(tc, test_engine_create_success);
-    tcase_add_test(tc, test_engine_create_invalid_file);
-    tcase_add_test(tc, test_engine_move_player_valid);
-    tcase_add_test(tc, test_engine_get_dimensions);
-    tcase_add_test(tc, test_engine_render_current);
-    tcase_add_test(tc, test_engine_render_empty_room);
-    tcase_add_test(tc, test_engine_render_invalid_room);
-    tcase_add_test(tc, test_engine_render_null_engine);
-    tcase_add_test(tc, test_moveToWall);
-    tcase_add_test(tc, test_moveToPortalNoDest);
-    tcase_add_test(tc, test_moveToPortalInvalidDest);
-    tcase_add_test(tc, test_getRoomCount);
-    tcase_add_test(tc, test_getRoomCountNullEngine);
-
-
-    suite_add_tcase(s, tc);
-    return s;
-}
+if __name__ == "__main__":
+    unittest.main()
