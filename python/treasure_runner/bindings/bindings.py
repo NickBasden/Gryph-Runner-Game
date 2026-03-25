@@ -209,6 +209,9 @@ lib.destroy_treasure.argtypes = [ctypes.POINTER(Treasure)]
 lib.game_engine_total_treasures.restype = ctypes.c_int
 lib.game_engine_total_treasures.argtypes = [GameEngine, ctypes.POINTER(ctypes.c_int)]
 
+lib.game_engine_render_room.restype = ctypes.c_int
+lib.game_engine_render_room.argtypes = [GameEngine, ctypes.c_int, ctypes.POINTER(ctypes.c_char_p)]
+
 lib.game_engine_get_charset.restype = ctypes.c_int
 lib.game_engine_get_charset.argtypes = [
     GameEngine,

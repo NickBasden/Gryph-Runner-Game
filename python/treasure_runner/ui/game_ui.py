@@ -24,19 +24,19 @@ class GameUI:
         else:
             self.profile = profile
         self.message = ""
-        cs = self.engine.get_charset()
+        chars = self.engine.get_charset()
         self._legend = [
             "Game Elements",
-            f"{cs['player']} -player",
-            f"{cs['wall']} -wall",
-            f"{cs['treasure']} -treasure",
-            f"{cs['floor']} -floor",
-            f"{cs['pushable']} -rock",
-            f"{cs['portal']} -portal",
+            f"{chars['player']} -player",
+            f"{chars['wall']} -wall",
+            f"{chars['treasure']} -treasure",
+            f"{chars['floor']} -floor",
+            f"{chars['pushable']} -rock",
+            f"{chars['portal']} -portal",
         ]
 
     def _check_resize(self, stdscr, min_h, min_w):
-        """Return True and handle resize if terminal is too small, else return False."""
+       
         term_h, term_w = stdscr.getmaxyx()
         if term_h < min_h + 5 or term_w < min_w:
             stdscr.clear()
@@ -54,6 +54,8 @@ class GameUI:
         try:
             self.engine.use_portal()
             self.message = "You entered the portal!"
+            rooms_done = self.profile.get("most_rooms_world_completed", 0) + 1
+            self.profile["most_rooms_world_completed"] = rooms_done
         except NoPortalError:
             self.message = "No portal here!"
 
