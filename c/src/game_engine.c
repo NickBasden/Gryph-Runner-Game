@@ -732,9 +732,8 @@ Status game_engine_undo_move(GameEngine *eng) {
 
 static void undo_save(int px, int py, int proom, int tid, int tx, int ty,int push_id, int push_x, int push_y) {
     FILE *f = fopen("undo.csv", "w");
-    
-   fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d", px, py, proom, tid, tx, ty, push_id, push_x, push_y);
-    fclose(f);
+    (void)fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d", px, py, proom, tid, tx, ty, push_id, push_x, push_y);
+    (void)fclose(f);
 }
 
 static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, int *push_id, int *push_x, int *push_y) {
@@ -742,15 +741,15 @@ static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, i
     FILE *f = fopen("undo.csv", "r");
     if (f == NULL) return 0;
     if (fgets(buf, sizeof(buf), f) == NULL) {
-        fclose(f);
+        (void)fclose(f);
         return 0;
     }
-    fclose(f);
+    (void)fclose(f);
     int vals[9];
-    sscanf(buf, "%d,%d,%d,%d,%d,%d,%d,%d,%d",
-    &vals[0], &vals[1], &vals[2],
-    &vals[3], &vals[4], &vals[5],
-    &vals[6], &vals[7], &vals[8]);
+    (void)sscanf(buf, "%d,%d,%d,%d,%d,%d,%d,%d,%d",
+        &vals[0], &vals[1], &vals[2],
+        &vals[3], &vals[4], &vals[5],
+        &vals[6], &vals[7], &vals[8]);
     *px = vals[0]; *py = vals[1]; *proom = vals[2];
     *tid = vals[3]; *tx = vals[4]; *ty = vals[5];
     *push_id = vals[6]; *push_x = vals[7]; *push_y = vals[8];
@@ -758,7 +757,7 @@ static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, i
 }
 
 static void undo_clear(void) {
-    remove("undo.csv");
+    (void)remove("undo.csv");
 }
 
 
