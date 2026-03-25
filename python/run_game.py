@@ -33,7 +33,7 @@ def main():
     try:
         ui.run()
     finally:
-        save(args.profile, ui.engine, data)
+        save(data["player_name"], ui.engine, data)
 
 
 
@@ -51,8 +51,9 @@ def save(pro, engine, data):
 def load(pro):
     path = Path(__file__).parent.parent / "assets" / f"{pro}.json"
     if not path.exists():
+        name = input("Enter player name: ").strip()
         return {
-            "player_name": pro,
+            "player_name": name,
             "games_played": 0,
             "max_treasure_collected": 0,
             "most_rooms_world_completed": 0,

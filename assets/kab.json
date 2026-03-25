@@ -1,0 +1,16 @@
+{
+  "player_name": "kab",
+  "games_played": 2,
+  "max_treasure_collected": 2,
+  "most_rooms_world_completed": 0,
+  "timestamp_last_played": "2026-03-25T19:53:37.805321+00:00",
+  "last_room": 0,
+  "last_position": {
+    "x": 10,
+    "y": 6
+  },
+  "collected_treasure_ids": [
+    2,
+    1
+  ]
+}
