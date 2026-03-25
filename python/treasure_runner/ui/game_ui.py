@@ -36,7 +36,6 @@ class GameUI:
         ]
 
     def _check_resize(self, stdscr, min_h, min_w):
-       
         term_h, term_w = stdscr.getmaxyx()
         if term_h < min_h + 5 or term_w < min_w:
             stdscr.clear()
