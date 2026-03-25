@@ -1,0 +1,403 @@
+Evaluation of nbasden for A3
+
+
+********************
+ *Grading Summary*
+ ********************
+
+Build: FAILED (submission did not compile)
+Total Score (before penalty): 0/100
+Late penalty: -0 mark(s). Adjusted grade: 0/100
+
+********************
+ *Grading Details*
+ ********************
+
+=== Compilation Check ===
+Running 'make dist' to build libbackend.so...
+Running make dist...
+Using libpuzzlegen-linux-amd64.so
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/game_engine.c -o build/game_engine.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/graph.c -o build/graph.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/player.c -o build/player.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/room.c -o build/room.o
+gcc -Wall -Wextra -O2 -fPIC -fvisibility=default -Iinclude \
+    -Iinclude \
+    -I../data_gen/include \
+    -c src/world_loader.c -o build/world_loader.o
+gcc -shared -o lib/libbackend.so \
+    build/game_engine.o build/graph.o build/player.o build/room.o build/world_loader.o \
+    -L../dist -lpuzzlegen -lm \
+    -Wl,-rpath,'$ORIGIN'
+✓ Built lib/libbackend.so
+✓ Student code compiled successfully
+
+Running student test build...
+tests/test_game_engine.c: In function ‘game_engine_suite’:
+tests/test_game_engine.c:207:21: warning: implicit declaration of function ‘game_engine_undo_move’; did you mean ‘game_engine_render_room’? [-Wimplicit-function-declaration]
+  207 |     Status status = game_engine_undo_move(eng);
+      |                     ^~~~~~~~~~~~~~~~~~~~~
+      |                     game_engine_render_room
+tests/test_game_engine.c: In function ‘test_undo_move_after_move_fn’:
+tests/test_game_engine.c:221:5: warning: implicit declaration of function ‘player_get_position’ [-Wimplicit-function-declaration]
+  221 |     player_get_position(p, &x2, &y2);
+      |     ^~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c: In function ‘test_use_portal_null_fn’:
+tests/test_game_engine.c:238:21: warning: implicit declaration of function ‘game_engine_use_portal’; did you mean ‘game_engine_suite’? [-Wimplicit-function-declaration]
+  238 |     Status status = game_engine_use_portal(NULL);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+      |                     game_engine_suite
+tests/test_game_engine.c: In function ‘test_total_treasures_fn’:
+tests/test_game_engine.c:255:21: warning: implicit declaration of function ‘game_engine_total_treasures’ [-Wimplicit-function-declaration]
+  255 |     Status status = game_engine_total_treasures(eng, &total);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c: At top level:
+tests/test_game_engine.c:314:16: error: initializer element is not constant
+  314 |     Suite *s = suite_create("GameEngine");
+      |                ^~~~~~~~~~~~
+tests/test_game_engine.c:315:17: error: initializer element is not constant
+  315 |     TCase *tc = tcase_create("Core");
+      |                 ^~~~~~~~~~~~
+In file included from tests/test_game_engine.c:1:
+tests/test_game_engine.c:317:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  317 |     tcase_add_test(tc, test_engine_create_success);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:317:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  317 |     tcase_add_test(tc, test_engine_create_success);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:317:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  317 |     tcase_add_test(tc, test_engine_create_success);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:317:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  317 |     tcase_add_test(tc, test_engine_create_success);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:317:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  317 |     tcase_add_test(tc, test_engine_create_success);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:317:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  317 |     tcase_add_test(tc, test_engine_create_success);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:318:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  318 |     tcase_add_test(tc, test_engine_create_invalid_file);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:318:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  318 |     tcase_add_test(tc, test_engine_create_invalid_file);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:318:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  318 |     tcase_add_test(tc, test_engine_create_invalid_file);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:318:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  318 |     tcase_add_test(tc, test_engine_create_invalid_file);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:318:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  318 |     tcase_add_test(tc, test_engine_create_invalid_file);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:318:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  318 |     tcase_add_test(tc, test_engine_create_invalid_file);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:319:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  319 |     tcase_add_test(tc, test_engine_move_player_valid);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:319:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  319 |     tcase_add_test(tc, test_engine_move_player_valid);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:319:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  319 |     tcase_add_test(tc, test_engine_move_player_valid);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:319:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  319 |     tcase_add_test(tc, test_engine_move_player_valid);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:319:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  319 |     tcase_add_test(tc, test_engine_move_player_valid);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:319:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  319 |     tcase_add_test(tc, test_engine_move_player_valid);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:320:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  320 |     tcase_add_test(tc, test_engine_get_dimensions);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:320:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  320 |     tcase_add_test(tc, test_engine_get_dimensions);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:320:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  320 |     tcase_add_test(tc, test_engine_get_dimensions);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:320:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  320 |     tcase_add_test(tc, test_engine_get_dimensions);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:320:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  320 |     tcase_add_test(tc, test_engine_get_dimensions);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:320:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  320 |     tcase_add_test(tc, test_engine_get_dimensions);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:321:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  321 |     tcase_add_test(tc, test_engine_render_current);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:321:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  321 |     tcase_add_test(tc, test_engine_render_current);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:321:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  321 |     tcase_add_test(tc, test_engine_render_current);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:321:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  321 |     tcase_add_test(tc, test_engine_render_current);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:321:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  321 |     tcase_add_test(tc, test_engine_render_current);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:321:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  321 |     tcase_add_test(tc, test_engine_render_current);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:322:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  322 |     tcase_add_test(tc, test_engine_render_empty_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:322:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  322 |     tcase_add_test(tc, test_engine_render_empty_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:322:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  322 |     tcase_add_test(tc, test_engine_render_empty_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:322:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  322 |     tcase_add_test(tc, test_engine_render_empty_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:322:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  322 |     tcase_add_test(tc, test_engine_render_empty_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:322:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  322 |     tcase_add_test(tc, test_engine_render_empty_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:323:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  323 |     tcase_add_test(tc, test_engine_render_invalid_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:323:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  323 |     tcase_add_test(tc, test_engine_render_invalid_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:323:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  323 |     tcase_add_test(tc, test_engine_render_invalid_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:323:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  323 |     tcase_add_test(tc, test_engine_render_invalid_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:323:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  323 |     tcase_add_test(tc, test_engine_render_invalid_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:323:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  323 |     tcase_add_test(tc, test_engine_render_invalid_room);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:324:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  324 |     tcase_add_test(tc, test_engine_render_null_engine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:324:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  324 |     tcase_add_test(tc, test_engine_render_null_engine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:324:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  324 |     tcase_add_test(tc, test_engine_render_null_engine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:324:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  324 |     tcase_add_test(tc, test_engine_render_null_engine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:324:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  324 |     tcase_add_test(tc, test_engine_render_null_engine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:324:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  324 |     tcase_add_test(tc, test_engine_render_null_engine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:325:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  325 |     tcase_add_test(tc, test_moveToWall);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:325:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  325 |     tcase_add_test(tc, test_moveToWall);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:325:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  325 |     tcase_add_test(tc, test_moveToWall);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:325:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  325 |     tcase_add_test(tc, test_moveToWall);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:325:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  325 |     tcase_add_test(tc, test_moveToWall);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:325:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  325 |     tcase_add_test(tc, test_moveToWall);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:326:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  326 |     tcase_add_test(tc, test_moveToPortalNoDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:326:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  326 |     tcase_add_test(tc, test_moveToPortalNoDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:326:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  326 |     tcase_add_test(tc, test_moveToPortalNoDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:326:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  326 |     tcase_add_test(tc, test_moveToPortalNoDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:326:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  326 |     tcase_add_test(tc, test_moveToPortalNoDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:326:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  326 |     tcase_add_test(tc, test_moveToPortalNoDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:327:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  327 |     tcase_add_test(tc, test_moveToPortalInvalidDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:327:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  327 |     tcase_add_test(tc, test_moveToPortalInvalidDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:327:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  327 |     tcase_add_test(tc, test_moveToPortalInvalidDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:327:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  327 |     tcase_add_test(tc, test_moveToPortalInvalidDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:327:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  327 |     tcase_add_test(tc, test_moveToPortalInvalidDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:327:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  327 |     tcase_add_test(tc, test_moveToPortalInvalidDest);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:328:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  328 |     tcase_add_test(tc, test_getRoomCount);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:328:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  328 |     tcase_add_test(tc, test_getRoomCount);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:328:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  328 |     tcase_add_test(tc, test_getRoomCount);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:328:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  328 |     tcase_add_test(tc, test_getRoomCount);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:328:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  328 |     tcase_add_test(tc, test_getRoomCount);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:328:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  328 |     tcase_add_test(tc, test_getRoomCount);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:329:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  329 |     tcase_add_test(tc, test_getRoomCountNullEngine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:329:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  329 |     tcase_add_test(tc, test_getRoomCountNullEngine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:329:5: error: expected declaration specifiers or ‘...’ before ‘(’ token
+  329 |     tcase_add_test(tc, test_getRoomCountNullEngine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:329:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  329 |     tcase_add_test(tc, test_getRoomCountNullEngine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:329:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  329 |     tcase_add_test(tc, test_getRoomCountNullEngine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:329:5: error: expected declaration specifiers or ‘...’ before numeric constant
+  329 |     tcase_add_test(tc, test_getRoomCountNullEngine);
+      |     ^~~~~~~~~~~~~~
+tests/test_game_engine.c:332:5: warning: data definition has no type or storage class
+  332 |     suite_add_tcase(s, tc);
+      |     ^~~~~~~~~~~~~~~
+tests/test_game_engine.c:332:5: warning: type defaults to ‘int’ in declaration of ‘suite_add_tcase’ [-Wimplicit-int]
+tests/test_game_engine.c:332:5: warning: parameter names (without types) in function declaration
+tests/test_game_engine.c:332:5: error: conflicting types for ‘suite_add_tcase’; have ‘int()’
+/usr/include/check.h:215:27: note: previous declaration of ‘suite_add_tcase’ with type ‘void(Suite *, TCase *)’
+  215 | CK_DLL_EXP void CK_EXPORT suite_add_tcase(Suite * s, TCase * tc);
+      |                           ^~~~~~~~~~~~~~~
+tests/test_game_engine.c:333:5: error: expected identifier or ‘(’ before ‘return’
+  333 |     return s;
+      |     ^~~~~~
+tests/test_game_engine.c:334:1: error: expected identifier or ‘(’ before ‘}’ token
+  334 | }
+      | ^
+tests/test_game_engine.c: In function ‘game_engine_suite’:
+tests/test_game_engine.c:210:1: warning: control reaches end of non-void function [-Wreturn-type]
+  210 | }
+      | ^
+tests/test_game_engine.c: At top level:
+tests/test_game_engine.c:305:12: warning: ‘test_get_room_dimensions_null’ defined but not used [-Wunused-variable]
+  305 | START_TEST(test_get_room_dimensions_null){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:292:12: warning: ‘test_get_room_ids’ defined but not used [-Wunused-variable]
+  292 | START_TEST(test_get_room_ids){
+      |            ^~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:286:12: warning: ‘test_reset_null’ defined but not used [-Wunused-variable]
+  286 | START_TEST(test_reset_null){
+      |            ^~~~~~~~~~~~~~~
+tests/test_game_engine.c:277:12: warning: ‘test_reset’ defined but not used [-Wunused-variable]
+  277 | START_TEST(test_reset){
+      |            ^~~~~~~~~~
+tests/test_game_engine.c:269:12: warning: ‘test_total_treasures_null_out’ defined but not used [-Wunused-variable]
+  269 | START_TEST(test_total_treasures_null_out){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:262:12: warning: ‘test_total_treasures_null_engine’ defined but not used [-Wunused-variable]
+  262 | START_TEST(test_total_treasures_null_engine){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:252:12: warning: ‘test_total_treasures’ defined but not used [-Wunused-variable]
+  252 | START_TEST(test_total_treasures){
+      |            ^~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:243:12: warning: ‘test_use_portal_no_portal’ defined but not used [-Wunused-variable]
+  243 | START_TEST(test_use_portal_no_portal){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:237:12: warning: ‘test_use_portal_null’ defined but not used [-Wunused-variable]
+  237 | START_TEST(test_use_portal_null){
+      |            ^~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:231:12: warning: ‘test_undo_null_engine’ defined but not used [-Wunused-variable]
+  231 | START_TEST(test_undo_null_engine){
+      |            ^~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:213:12: warning: ‘test_undo_move_after_move’ defined but not used [-Wunused-variable]
+  213 | START_TEST(test_undo_move_after_move){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:196:12: warning: ‘test_getRoomCountNullEngine’ defined but not used [-Wunused-variable]
+  196 | START_TEST(test_getRoomCountNullEngine){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:183:12: warning: ‘test_getRoomCount’ defined but not used [-Wunused-variable]
+  183 | START_TEST(test_getRoomCount){
+      |            ^~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:173:12: warning: ‘test_moveToPortalInvalidDest’ defined but not used [-Wunused-variable]
+  173 | START_TEST(test_moveToPortalInvalidDest){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:162:12: warning: ‘test_moveToPortalNoDest’ defined but not used [-Wunused-variable]
+  162 | START_TEST(test_moveToPortalNoDest){
+      |            ^~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:151:12: warning: ‘test_moveToWall’ defined but not used [-Wunused-variable]
+  151 | START_TEST(test_moveToWall){
+      |            ^~~~~~~~~~~~~~~
+tests/test_game_engine.c:141:12: warning: ‘test_engine_render_null_engine’ defined but not used [-Wunused-variable]
+  141 | START_TEST(test_engine_render_null_engine) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:128:12: warning: ‘test_engine_render_invalid_room’ defined but not used [-Wunused-variable]
+  128 | START_TEST(test_engine_render_invalid_room) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:109:12: warning: ‘test_engine_render_empty_room’ defined but not used [-Wunused-variable]
+  109 | START_TEST(test_engine_render_empty_room) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:89:12: warning: ‘test_engine_render_current’ defined but not used [-Wunused-variable]
+   89 | START_TEST(test_engine_render_current) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:64:12: warning: ‘test_engine_get_dimensions’ defined but not used [-Wunused-variable]
+   64 | START_TEST(test_engine_get_dimensions) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:51:12: warning: ‘test_engine_move_player_valid’ defined but not used [-Wunused-variable]
+   51 | START_TEST(test_engine_move_player_valid) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:39:12: warning: ‘test_engine_create_invalid_file’ defined but not used [-Wunused-variable]
+   39 | START_TEST(test_engine_create_invalid_file) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests/test_game_engine.c:25:12: warning: ‘test_engine_create_success’ defined but not used [-Wunused-variable]
+   25 | START_TEST(test_engine_create_success) {
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+make: *** [Makefile:109: build/tests/test_runner] Error 1
+
+Compilation check FAILED (non-zero exit code).
+
