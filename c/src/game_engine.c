@@ -9,8 +9,22 @@ static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y);
 static Room *find_room_by_id(const Graph *graph, int room_id);
 Status game_engine_use_portal(GameEngine *eng);
 Status game_engine_total_treasures(const GameEngine *eng, int *count_out);
+Status player_uncollect(Player *p, int treasure_id);
 
+typedef struct {
+    int tID;
+    int T_x;
+    int T_y;
+    int P_x;
+    int P_y;
+    int P_room;
+    int push_x;
+    int push_y;
+    int push_id;
+} undo;
 
+static undo last_move;
+static bool has_undo = false;
 /* ============================================================
  * Creation & Destruction
  * ============================================================ */
@@ -167,10 +181,16 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
 
     int current_x = 0;
     int current_y = 0;
+ 
     if (player_get_position(eng->player, &current_x, &current_y) != OK) {
         return INTERNAL_ERROR;
     }
-
+    last_move.P_x    = current_x;
+last_move.P_y    = current_y;
+last_move.P_room = player_get_room(eng->player);
+last_move.tID    = -1;   /* no treasure collected yet */
+last_move.push_id = -1;  /* no pushable moved yet */
+has_undo = true;
     int new_x = current_x;
     int new_y = current_y;
     if (dir == DIR_NORTH) {
@@ -187,6 +207,10 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
     int tid = room_get_treasure_at(cur, new_x, new_y);
 
     if (tid >= 0) {
+        last_move.tID = tid;
+last_move.T_x = new_x;
+last_move.T_y = new_y;
+
         Status s = collect_treasure_at(eng, cur, new_x, new_y);
         if (s != OK) return s;
         return player_set_position(eng->player, new_x, new_y);
@@ -201,6 +225,10 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
         return ROOM_IMPASSABLE;
     }
     if (tile == ROOM_TILE_PUSHABLE) {
+        last_move.push_id = tile_id;
+last_move.push_x  = cur->pushables[tile_id].x;
+last_move.push_y  = cur->pushables[tile_id].y;
+
         Status push_status = room_try_push(cur, tile_id, dir);
         if (push_status != OK) {
             return ROOM_IMPASSABLE;
@@ -649,7 +677,7 @@ static Room *find_room_by_id(const Graph *graph, int room_id) {
 }
 
 Status game_engine_total_treasures(const GameEngine *eng, int *count_out){
-    /* Validate inputs */
+    //Validate inputs 
     if (eng == NULL) {
         return INVALID_ARGUMENT;
     }
@@ -657,14 +685,14 @@ Status game_engine_total_treasures(const GameEngine *eng, int *count_out){
         return NULL_POINTER;
     }
 
-    /* Fetch all room payloads from the graph */
+    //Fetch all room payloads from the graph 
     const void * const *payloads = NULL;
     int room_count = 0;
     if (graph_get_all_payloads(eng->graph, &payloads, &room_count) != GRAPH_STATUS_OK) {
         return INTERNAL_ERROR;
     }
 
-    /* Sum treasure_count across every room */
+    // Sum treasure_count across every room 
     int total = 0;
     for (int i = 0; i < room_count; i++) {
         const Room *r = (const Room *)payloads[i];
@@ -673,6 +701,41 @@ Status game_engine_total_treasures(const GameEngine *eng, int *count_out){
         }
     }
     *count_out = total;
+    return OK;
+}
+
+Status game_engine_undo_move(GameEngine *eng) {
+    if (eng == NULL) {
+        return INVALID_ARGUMENT;
+    }
+    if (!has_undo) {
+        return ROOM_IMPASSABLE;
+    }
+    Room *cur = find_room_by_id(eng->graph, player_get_room(eng->player));
+if (cur == NULL) {
+    return GE_NO_SUCH_ROOM;
+}
+
+    player_move_to_room(eng->player, last_move.P_room);
+    player_set_position(eng->player, last_move.P_x, last_move.P_y);
+    has_undo = true;
+    if (last_move.push_id != -1) {
+    cur->pushables[last_move.push_id].x = last_move.push_x;
+    cur->pushables[last_move.push_id].y = last_move.push_y;
+}
+if (last_move.tID != -1) {
+    for (int i = 0; i < cur->treasure_count; i++) {
+        if (cur->treasures[i].id == last_move.tID) {
+            cur->treasures[i].collected = false;
+            cur->treasures[i].x = last_move.T_x;
+            cur->treasures[i].y = last_move.T_y;
+            break;
+        }
+    }
+    player_uncollect(eng->player, last_move.tID);
+}
+
+
     return OK;
 }
 

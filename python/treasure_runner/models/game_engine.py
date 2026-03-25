@@ -94,3 +94,7 @@ class GameEngine:
         if result != Status.OK:
             raise status_to_exception(result, f"Failed to collect treasure {treasure_id}")
 
+    def undo_move(self) -> None:
+        result = lib.game_engine_undo_move(self._eng)
+        if result != Status.OK:
+            raise status_to_exception(result, "undo_move failed")

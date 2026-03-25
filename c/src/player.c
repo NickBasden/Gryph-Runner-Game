@@ -1,5 +1,6 @@
 #include "player.h"
 #include <stdlib.h>
+Status player_uncollect(Player *p, int treasure_id);
 
 
 /*
@@ -250,6 +251,24 @@ player_get_collected_treasures(const Player *p, int *count_out){
     *count_out = p->collected_count;
     return (const Treasure * const *)p->collected_treasures;
 }
+
+Status player_uncollect(Player *p, int treasure_id) {
+    if (p == NULL) {
+        return INVALID_ARGUMENT;
+    }
+    for (int i = 0; i < p->collected_count; i++) {
+        if (p->collected_treasures[i]->id == treasure_id) {
+            
+            for (int j = i; j < p->collected_count - 1; j++) {
+                p->collected_treasures[j] = p->collected_treasures[j + 1];
+            }
+            p->collected_count--;
+            return OK;
+        }
+    }
+    return INVALID_ARGUMENT;
+}
+
 
 
 

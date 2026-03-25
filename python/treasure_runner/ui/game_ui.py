@@ -59,7 +59,6 @@ class GameUI:
             self.message = "No portal here!"
 
     def _handle_move(self, stdscr, direction):
-       
         prev_count = self.engine.player.get_collected_count()
         try:
             self.engine.move_player(direction)
@@ -76,7 +75,6 @@ class GameUI:
         return False
 
     def _handle_input(self, stdscr, put):
-       
         direction = _KEY_DIRECTION.get(put)
         if direction is not None:
             return self._handle_move(stdscr, direction)
@@ -89,6 +87,12 @@ class GameUI:
         elif put == ord('q'):
             self._final(stdscr)
             return True
+        elif put == ord('u'):
+            try:
+                 self.engine.undo_move()
+                 self.message = "Move undone!"
+            except Exception:
+                self.message = "Nothing to undo!"
         return False
 
     def run(self):
@@ -106,7 +110,7 @@ class GameUI:
             room_str = self.engine.render_current_room()
             stdscr.clear()
             try:
-                stdscr.addstr(4, 0, room_str)
+                stdscr.addstr(5, 0, room_str)
             except curses.error:
                 pass
             self._draw(stdscr, room_w, room_h)

@@ -183,6 +183,9 @@ lib.player_get_collected_treasures.restype = ctypes.POINTER(ctypes.POINTER(Treas
 
 lib.player_reset_to_start.restype = ctypes.c_int
 lib.player_reset_to_start.argtypes = [Player, ctypes.c_int, ctypes.c_int, ctypes.c_int]
+lib.game_engine_undo_move.restype = ctypes.c_int
+lib.game_engine_undo_move.argtypes = [GameEngine]
+
 
 
 
