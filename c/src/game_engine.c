@@ -4,6 +4,7 @@
 #include "player.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "graph.h"
 
 static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y);
@@ -18,23 +19,37 @@ static void undo_save(int px, int py, int proom, int tid, int tx, int ty,
                       int push_id, int push_x, int push_y) {
     FILE *f = fopen(UNDO_FILE, "w");
     if (f == NULL) return;
-    fprintf(f, "%d %d %d %d %d %d %d %d %d",
-            px, py, proom, tid, tx, ty, push_id, push_x, push_y);
-    fclose(f);
+    (void)fprintf(f, "%d %d %d %d %d %d %d %d %d",
+                  px, py, proom, tid, tx, ty, push_id, push_x, push_y);
+    (void)fclose(f);
 }
 
 static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty,
                      int *push_id, int *push_x, int *push_y) {
+    char buf[128];
     FILE *f = fopen(UNDO_FILE, "r");
     if (f == NULL) return 0;
-    int ok = fscanf(f, "%d %d %d %d %d %d %d %d %d",
-                    px, py, proom, tid, tx, ty, push_id, push_x, push_y) == 9;
-    fclose(f);
-    return ok;
+    if (fgets(buf, sizeof(buf), f) == NULL) {
+        (void)fclose(f);
+        return 0;
+    }
+    (void)fclose(f);
+    char *p = buf;
+    char *end = NULL;
+    int vals[9];
+    for (int i = 0; i < 9; i++) {
+        vals[i] = (int)strtol(p, &end, 10);
+        if (end == p) return 0;
+        p = end;
+    }
+    *px = vals[0]; *py = vals[1]; *proom = vals[2];
+    *tid = vals[3]; *tx = vals[4]; *ty = vals[5];
+    *push_id = vals[6]; *push_x = vals[7]; *push_y = vals[8];
+    return 1;
 }
 
 static void undo_clear(void) {
-    remove(UNDO_FILE);
+    (void)remove(UNDO_FILE);
 }
 /* ============================================================
  * Creation & Destruction

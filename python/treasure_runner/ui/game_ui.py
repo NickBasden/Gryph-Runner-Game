@@ -89,8 +89,8 @@ class GameUI:
             return True
         elif put == ord('u'):
             try:
-                 self.engine.undo_move()
-                 self.message = "Move undone!"
+                self.engine.undo_move()
+                self.message = "Move undone!"
             except Exception:
                 self.message = "Nothing to undo!"
         return False
