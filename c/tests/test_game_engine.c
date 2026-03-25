@@ -1,6 +1,7 @@
 #include <check.h>
 #include <stdlib.h>
 #include "game_engine.h"
+#include "player.h"
 #include "types.h"
 
 //ADD For A2
@@ -202,6 +203,71 @@ START_TEST(test_getRoomCountNullEngine){
 }
 END_TEST
 
+// undo with no prior move should fail
+START_TEST(test_undo_no_move) {
+    GameEngine *eng = setup_engine();
+    ck_assert_ptr_nonnull(eng);
+
+    Status status = game_engine_undo_move(eng);
+    ck_assert_int_eq(status, ROOM_IMPASSABLE);
+
+    game_engine_destroy(eng);
+}
+END_TEST
+
+// undo with null engine should return INVALID_ARGUMENT
+START_TEST(test_undo_null_engine) {
+    Status status = game_engine_undo_move(NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+// move then undo — player should return to original position
+START_TEST(test_undo_after_move) {
+    GameEngine *eng = setup_engine();
+    ck_assert_ptr_nonnull(eng);
+
+    const Player *p = game_engine_get_player(eng);
+    int x_before = 0, y_before = 0;
+    player_get_position(p, &x_before, &y_before);
+    int room_before = player_get_room(p);
+
+    Status move_status = game_engine_move_player(eng, DIR_EAST);
+    ck_assert_int_eq(move_status, OK);
+
+    Status undo_status = game_engine_undo_move(eng);
+    ck_assert_int_eq(undo_status, OK);
+
+    int x_after = 0, y_after = 0;
+    player_get_position(p, &x_after, &y_after);
+    int room_after = player_get_room(p);
+
+    ck_assert_int_eq(x_after, x_before);
+    ck_assert_int_eq(y_after, y_before);
+    ck_assert_int_eq(room_after, room_before);
+
+    game_engine_destroy(eng);
+}
+END_TEST
+
+// undo twice in a row — second undo should fail (no state saved after first undo)
+START_TEST(test_undo_twice) {
+    GameEngine *eng = setup_engine();
+    ck_assert_ptr_nonnull(eng);
+
+    Status move_status = game_engine_move_player(eng, DIR_EAST);
+    ck_assert_int_eq(move_status, OK);
+
+    Status first_undo = game_engine_undo_move(eng);
+    ck_assert_int_eq(first_undo, OK);
+
+    Status second_undo = game_engine_undo_move(eng);
+    ck_assert_int_eq(second_undo, ROOM_IMPASSABLE);
+
+    game_engine_destroy(eng);
+}
+END_TEST
+
 
 Suite *game_engine_suite(void) {
     Suite *s = suite_create("GameEngine");
@@ -220,6 +286,10 @@ Suite *game_engine_suite(void) {
     tcase_add_test(tc, test_moveToPortalInvalidDest);
     tcase_add_test(tc, test_getRoomCount);
     tcase_add_test(tc, test_getRoomCountNullEngine);
+    tcase_add_test(tc, test_undo_no_move);
+    tcase_add_test(tc, test_undo_null_engine);
+    tcase_add_test(tc, test_undo_after_move);
+    tcase_add_test(tc, test_undo_twice);
 
 
     suite_add_tcase(s, tc);

@@ -12,45 +12,10 @@ static Room *find_room_by_id(const Graph *graph, int room_id);
 Status game_engine_use_portal(GameEngine *eng);
 Status game_engine_total_treasures(const GameEngine *eng, int *count_out);
 Status player_uncollect(Player *p, int treasure_id);
+static void undo_clear(void);
+static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, int *push_id, int *push_x, int *push_y);
+static void undo_save(int px, int py, int proom, int tid, int tx, int ty,int push_id, int push_x, int push_y);
 
-#define UNDO_FILE "/tmp/ge_undo.json"
-
-static void undo_save(int px, int py, int proom, int tid, int tx, int ty,
-                      int push_id, int push_x, int push_y) {
-    FILE *f = fopen(UNDO_FILE, "w");
-    if (f == NULL) return;
-    (void)fprintf(f, "%d %d %d %d %d %d %d %d %d",
-                  px, py, proom, tid, tx, ty, push_id, push_x, push_y);
-    (void)fclose(f);
-}
-
-static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty,
-                     int *push_id, int *push_x, int *push_y) {
-    char buf[128];
-    FILE *f = fopen(UNDO_FILE, "r");
-    if (f == NULL) return 0;
-    if (fgets(buf, sizeof(buf), f) == NULL) {
-        (void)fclose(f);
-        return 0;
-    }
-    (void)fclose(f);
-    char *p = buf;
-    char *end = NULL;
-    int vals[9];
-    for (int i = 0; i < 9; i++) {
-        vals[i] = (int)strtol(p, &end, 10);
-        if (end == p) return 0;
-        p = end;
-    }
-    *px = vals[0]; *py = vals[1]; *proom = vals[2];
-    *tid = vals[3]; *tx = vals[4]; *ty = vals[5];
-    *push_id = vals[6]; *push_x = vals[7]; *push_y = vals[8];
-    return 1;
-}
-
-static void undo_clear(void) {
-    (void)remove(UNDO_FILE);
-}
 /* ============================================================
  * Creation & Destruction
  * ============================================================ */
@@ -722,7 +687,8 @@ Status game_engine_total_treasures(const GameEngine *eng, int *count_out){
     *count_out = total;
     return OK;
 }
-
+// I had it write to a struct using static vars but failled linter and could not find a better way to make it work
+// like that so instead we just store and update a csv every move
 Status game_engine_undo_move(GameEngine *eng) {
     if (eng == NULL) {
         return INVALID_ARGUMENT;
@@ -762,6 +728,37 @@ Status game_engine_undo_move(GameEngine *eng) {
     }
     undo_clear();
     return OK;
+}
+
+static void undo_save(int px, int py, int proom, int tid, int tx, int ty,int push_id, int push_x, int push_y) {
+    FILE *f = fopen("undo.csv", "w");
+    
+   fprintf(f, "%d,%d,%d,%d,%d,%d,%d,%d,%d", px, py, proom, tid, tx, ty, push_id, push_x, push_y);
+    fclose(f);
+}
+
+static int undo_load(int *px, int *py, int *proom, int *tid, int *tx, int *ty, int *push_id, int *push_x, int *push_y) {
+    char buf[128];
+    FILE *f = fopen("undo.csv", "r");
+    if (f == NULL) return 0;
+    if (fgets(buf, sizeof(buf), f) == NULL) {
+        fclose(f);
+        return 0;
+    }
+    fclose(f);
+    int vals[9];
+    sscanf(buf, "%d,%d,%d,%d,%d,%d,%d,%d,%d",
+    &vals[0], &vals[1], &vals[2],
+    &vals[3], &vals[4], &vals[5],
+    &vals[6], &vals[7], &vals[8]);
+    *px = vals[0]; *py = vals[1]; *proom = vals[2];
+    *tid = vals[3]; *tx = vals[4]; *ty = vals[5];
+    *push_id = vals[6]; *push_x = vals[7]; *push_y = vals[8];
+    return 1;
+}
+
+static void undo_clear(void) {
+    remove("undo.csv");
 }
 
 
