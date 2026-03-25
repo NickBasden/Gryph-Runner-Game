@@ -24,8 +24,14 @@ def parse_args():
 
 def main():
     args = parse_args()
+    profile_path = Path(args.profile)
+    is_new = not profile_path.exists()
     data = load(args.profile)
-    ui = GameUI(args.config, args.profile, data)
+    if is_new:
+        save_path = profile_path.parent / f"{data['player_name']}.json"
+    else:
+        save_path = profile_path
+    ui = GameUI(args.config, str(save_path), data)
     if "last_room" in data:
         ui.engine.player.restore(data["last_room"], data["last_position"]["x"], data["last_position"]["y"])
         for tid in data.get("collected_treasure_ids", []):
@@ -33,12 +39,13 @@ def main():
     try:
         ui.run()
     finally:
-        save(data["player_name"], ui.engine, data)
+        save(str(save_path), ui.engine, data)
 
 
 
 def save(pro, engine, data):
-    path = Path(__file__).parent.parent / "assets" / f"{pro}.json"
+    path = Path(pro)
+    path.parent.mkdir(parents=True, exist_ok=True)
     data["timestamp_last_played"] = datetime.now(timezone.utc).isoformat()
     x, y = engine.player.get_position()
     data["last_room"] = engine.player.get_room()
@@ -49,7 +56,7 @@ def save(pro, engine, data):
 
 
 def load(pro):
-    path = Path(__file__).parent.parent / "assets" / f"{pro}.json"
+    path = Path(pro)
     if not path.exists():
         name = input("Enter player name: ").strip()
         return {
