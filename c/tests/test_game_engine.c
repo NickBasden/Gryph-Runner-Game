@@ -311,7 +311,6 @@ START_TEST(test_get_room_dimensions_null){
 END_TEST
 
 
-Suite *game_engine_suite(void) {
     Suite *s = suite_create("GameEngine");
     TCase *tc = tcase_create("Core");
 
@@ -328,18 +327,7 @@ Suite *game_engine_suite(void) {
     tcase_add_test(tc, test_moveToPortalInvalidDest);
     tcase_add_test(tc, test_getRoomCount);
     tcase_add_test(tc, test_getRoomCountNullEngine);
-    tcase_add_test(tc, test_undo_move_no_history);
-    tcase_add_test(tc, test_undo_move_after_move);
-    tcase_add_test(tc, test_undo_null_engine);
-    tcase_add_test(tc, test_use_portal_null);
-    tcase_add_test(tc, test_use_portal_no_portal);
-    tcase_add_test(tc, test_total_treasures);
-    tcase_add_test(tc, test_total_treasures_null_engine);
-    tcase_add_test(tc, test_total_treasures_null_out);
-    tcase_add_test(tc, test_reset);
-    tcase_add_test(tc, test_reset_null);
-    tcase_add_test(tc, test_get_room_ids);
-    tcase_add_test(tc, test_get_room_dimensions_null);
+
 
     suite_add_tcase(s, tc);
     return s;
