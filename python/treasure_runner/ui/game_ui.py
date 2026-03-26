@@ -247,3 +247,4 @@ class GameUI:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
                 pass
+                
