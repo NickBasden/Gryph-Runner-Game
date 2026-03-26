@@ -25,13 +25,8 @@ def parse_args():
 def main():
     args = parse_args()
     profile_path = Path(args.profile)
-    is_new = not profile_path.exists()
     data = load(args.profile)
-    if is_new:
-        save_path = profile_path.parent / f"{data['player_name']}.json"
-    else:
-        save_path = profile_path
-    ui = GameUI(args.config, str(save_path), data)
+    ui = GameUI(args.config, str(profile_path), data)
     if "last_room" in data:
         ui.engine.player.restore(data["last_room"], data["last_position"]["x"], data["last_position"]["y"])
         for tid in data.get("collected_treasure_ids", []):
@@ -39,14 +34,14 @@ def main():
     try:
         ui.run()
     finally:
-        save(str(save_path), ui.engine, data)
+        save(str(profile_path), ui.engine, data)
 
 
 
 def save(pro, engine, data):
     path = Path(pro)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data["timestamp_last_played"] = datetime.now(timezone.utc).isoformat()
+    data["timestamp_last_played"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     x, y = engine.player.get_position()
     data["last_room"] = engine.player.get_room()
     data["last_position"] = {"x": x, "y": y}
@@ -69,10 +64,7 @@ def load(pro):
     with open(path, "r") as f:
         return json.load(f)
 
-def room_reset(self) -> None:
-    result = lib.game_engine_room_reset(self._eng)
-    if result != Status.OK:
-        raise status_to_exception(result, "room_reset failed")
+
 
 
 if __name__ == "__main__":

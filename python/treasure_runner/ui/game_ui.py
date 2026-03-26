@@ -135,26 +135,35 @@ class GameUI:
 #treasure count from other rooms. This allows players to recover from mistakes without restarting the entire
 #game.
 #also need to add undo to ui and add more tests for everything
-    def _splash(self, stdscr):
+    def _splash(self, stdscr, won=False):
         curses.start_color()
-        curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
-        red = curses.color_pair(1)
+        curses.init_pair(1, curses.COLOR_WHITE, curses.COLOR_BLACK)
+        curses.init_pair(2, curses.COLOR_RED, curses.COLOR_BLACK)   
+        white = curses.color_pair(1)
+        red = curses.color_pair(2)
         hint = "Use the arrow keys or WASD to move, q to quit"
-        lines = [
-            ("Gryphon Run", -1),
-            (hint, 0),
-            ("Press r to reset", 1),
-            ("press > to move through portal", 2),
-            ("Press any key to start", 4),
-        ]
         while True:
             height, width = stdscr.getmaxyx()
             stdscr.clear()
             stdscr.bkgd(' ', curses.color_pair(1))
             if self._check_resize(stdscr, 10, len(hint)):
                 continue
-            for text, offset in lines:
-                stdscr.addstr(int(height / 2 + offset), int((width - len(text)) / 2), text, red)
+            try:
+                stdscr.addstr(1, 12, f"Player Name: {self.profile.get('player_name', '')}", red)
+                stdscr.addstr(2, 12, f"Last Played: {self.profile.get('timestamp_last_played', 'Never')}", white)
+                stdscr.addstr(3, 12, f"Max Treasure Collected: {self.profile.get('max_treasure_collected', 0)}", white)
+                stdscr.addstr(4, 12, f"Rooms Visited: {self.profile.get('most_rooms_world_completed', 0)}", white)
+                stdscr.addstr(5, 12, "Game Controls:", white)
+                stdscr.addstr(6, 12, "Use WASD OR ARROWS TO MOVE", white)
+                stdscr.addstr(7, 12, "press q TO QUIT OR r TO RESET", white)
+                stdscr.addstr(8, 12, "press > TO MOVE THROUGH FLOOR PORTAL", white)
+                stdscr.addstr(9, 12, "press u to undo the last move", white)
+                stdscr.addstr(10, 12, "press R to reset the whole room", white)
+                if won:
+                    stdscr.addstr(12, 12, "*** YOU WIN! ***", red)
+                stdscr.addstr(13, 12, "Press any key to continue", white)
+            except curses.error:
+                pass
             stdscr.refresh()
             key = stdscr.getch()
             if key == curses.KEY_RESIZE:
@@ -170,57 +179,11 @@ class GameUI:
 
     def _win(self, stdscr):
         self._update_profile()
-        curses.start_color()
-        curses.init_pair(2, curses.COLOR_YELLOW, curses.COLOR_BLACK)
-        yellow = curses.color_pair(2)
-        total = self.engine.get_total_treasure_count()
-        lines = [
-            "*** YOU WIN! ***",
-            f"All {total} treasures collected!",
-            "Press any key to exit",
-        ]
-        while True:
-            if self._check_resize(stdscr, 10, max(len(l) for l in lines)):
-                continue
-            height, width = stdscr.getmaxyx()
-            stdscr.clear()
-            for i, line in enumerate(lines):
-                stdscr.addstr(int(height / 2 - 1 + i), int((width - len(line)) / 2), line, yellow)
-            stdscr.refresh()
-            key = stdscr.getch()
-            if key == curses.KEY_RESIZE:
-                curses.resize_term(*stdscr.getmaxyx())
-                continue
-            break
+        self._splash(stdscr, won=True)
 
     def _final(self, stdscr):
         self._update_profile()
-        curses.start_color()
-        curses.init_pair(1, curses.COLOR_RED, curses.COLOR_BLACK)
-        red = curses.color_pair(1)
-        stat_lines = [
-            f"Name: {self.profile.get('player_name', '')}",
-            f"Games played: {self.profile.get('games_played', 0)}",
-            f"Max treasures collected: {self.profile.get('max_treasure_collected', 0)}",
-            f"Most rooms completed: {self.profile.get('most_rooms_world_completed', 0)}",
-            f"Last played: {self.profile.get('timestamp_last_played', 'Now')}",
-        ]
-        min_w = max(len(line) for line in stat_lines) + 2
-        while True:
-            if self._check_resize(stdscr, 10, min_w):
-                continue
-            height, width = stdscr.getmaxyx()
-            stdscr.clear()
-            stdscr.addstr(int(height / 2 - 3), int((width - len("Stats")) / 2), "Stats", red)
-            for i, line in enumerate(stat_lines):#https://www.w3schools.com/python/ref_func_enumerate.asp
-                stdscr.addstr(int(height / 2 - 2 + i), int((width - len(line)) / 2), line)
-            stdscr.addstr(int(height / 2 + 4), int((width - 21) / 2), "Press any key to exit")
-            stdscr.refresh()
-            key = stdscr.getch()
-            if key == curses.KEY_RESIZE:
-                curses.resize_term(*stdscr.getmaxyx())
-                continue
-            break
+        self._splash(stdscr)
 
     def _draw(self, stdscr, room_w, room_h):
         side_x = room_w + 4
@@ -247,4 +210,3 @@ class GameUI:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
                 pass
-                

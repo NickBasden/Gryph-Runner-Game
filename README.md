@@ -22,8 +22,9 @@ https://www.w3schools.com/c/ref_string_strtok.php for strtok
 https://docs.python.org/3/library/json.html for json load and dump 
 https://docs.python.org/3/library/curses.html and lecture slides for curses
 
-TO DO LIST:
-add room reset 
+# How to run 
+- run make in /workspace 
+- complile in /python python3 run_game.py --config ../assets/starter.ini --profile ../assets/player.json
 
 
 
