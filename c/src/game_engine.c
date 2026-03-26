@@ -6,7 +6,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "graph.h"
-
+/* ============================================================
+ * Headers to avoid modify.h files 
+ * ============================================================ */
 static Status collect_treasure_at(GameEngine *eng, Room *room, int x, int y);
 static Room *find_room_by_id(const Graph *graph, int room_id);
 Status game_engine_use_portal(GameEngine *eng);
@@ -49,8 +51,8 @@ Status game_engine_get_charset(const GameEngine *eng,char *wall_out,char *floor_
 Status game_engine_create(const char *config_file_path, GameEngine **engine_out) {
     if (config_file_path == NULL || engine_out == NULL) {
         return INVALID_ARGUMENT;
-    }
-    *engine_out = NULL;
+     }
+            *engine_out = NULL;
 
     GameEngine *engine = calloc(1, sizeof(GameEngine));
     if (engine == NULL) {
@@ -61,15 +63,17 @@ Status game_engine_create(const char *config_file_path, GameEngine **engine_out)
     Room *first_room = NULL;
     int num_rooms = 0;
     Charset charset;
+
     Status status = loader_load_world(config_file_path, &graph, &first_room, &num_rooms, &charset);
+
     if (status != OK) {
-        free(engine);
-        return status;
+         free(engine);
+            return status;
     }
     if (first_room == NULL) {
         graph_destroy(graph);
         free(engine);
-        return INTERNAL_ERROR;
+                return INTERNAL_ERROR;
     }
 
     int start_x = 0;
@@ -77,7 +81,7 @@ Status game_engine_create(const char *config_file_path, GameEngine **engine_out)
     if (room_get_start_position(first_room, &start_x, &start_y) != OK) {
         graph_destroy(graph);
         free(engine);
-        return INTERNAL_ERROR;
+             return INTERNAL_ERROR;
     }
 
     Player *player = NULL;
@@ -85,7 +89,7 @@ Status game_engine_create(const char *config_file_path, GameEngine **engine_out)
     if (status != OK) {
         graph_destroy(graph);
         free(engine);
-        return status;
+             return status;
     }
 
     engine->graph = graph;
@@ -177,9 +181,9 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
     if (player_get_position(eng->player, &current_x, &current_y) != OK) {
         return INTERNAL_ERROR;
     }
-    int snap_px = current_x;
-    int snap_py = current_y;
-    int snap_proom = player_get_room(eng->player);
+    int saved_px = current_x;
+    int saved_py = current_y;
+    int saved_proom = player_get_room(eng->player);
     int new_x = current_x;
     int new_y = current_y;
     if (dir == DIR_NORTH) {
@@ -196,16 +200,18 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
     int tid = room_get_treasure_at(cur, new_x, new_y);
 
     if (tid >= 0) {
-        undo_save(snap_px, snap_py, snap_proom, tid, new_x, new_y, -1, 0, 0);
+        undo_save(saved_px, saved_py, saved_proom, tid, new_x, new_y, -1, 0, 0);
         Status s = collect_treasure_at(eng, cur, new_x, new_y);
+
         if (s != OK) return s;
-        return player_set_position(eng->player, new_x, new_y);
+             return player_set_position(eng->player, new_x, new_y);
     }
     int tile_id = -1;
     RoomTileType tile = room_classify_tile(cur, new_x, new_y, &tile_id);
+
     if (tile == ROOM_TILE_INVALID || tile == ROOM_TILE_WALL) {
         collect_treasure_at(eng, cur, current_x, current_y);
-        return ROOM_IMPASSABLE;
+            return ROOM_IMPASSABLE;
     }
     if (tile == ROOM_TILE_PORTAL && tile_id == -1) {
         return ROOM_IMPASSABLE;
@@ -213,13 +219,14 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
     if (tile == ROOM_TILE_PUSHABLE) {
         int old_push_x = cur->pushables[tile_id].x;
         int old_push_y = cur->pushables[tile_id].y;
+
         Status push_status = room_try_push(cur, tile_id, dir);
         if (push_status != OK) {
-            return ROOM_IMPASSABLE;
+             return ROOM_IMPASSABLE;
         }
-        undo_save(snap_px, snap_py, snap_proom, -1, 0, 0, tile_id, old_push_x, old_push_y);
+        undo_save(saved_px, saved_py, saved_proom, -1, 0, 0, tile_id, old_push_x, old_push_y);
     } else {
-        undo_save(snap_px, snap_py, snap_proom, -1, 0, 0, -1, 0, 0);
+        undo_save(saved_px, saved_py, saved_proom, -1, 0, 0, -1, 0, 0);
     }
 
     if (player_set_position(eng->player, new_x, new_y) != OK) {
@@ -257,7 +264,7 @@ Status game_engine_use_portal(GameEngine *eng) {
     if (dest == NULL) {
         return GE_NO_SUCH_ROOM;
     }
-
+//start pos of dest room
     int sx = 0;
     int sy = 0;
     if (room_get_start_position(dest, &sx, &sy) != OK) {
@@ -265,7 +272,7 @@ Status game_engine_use_portal(GameEngine *eng) {
     }
     if (player_move_to_room(eng->player, dest_id) != OK ||
         player_set_position(eng->player, sx, sy) != OK) {
-        return INTERNAL_ERROR;
+            return INTERNAL_ERROR;
     }
 
     return OK;
@@ -787,6 +794,39 @@ Status game_engine_get_charset(const GameEngine *eng,char *wall_out,char *floor_
    
     if (wall_out) *wall_out  = eng->charset.wall;
     if (portal_out) *portal_out = eng->charset.portal;
+    return OK;
+}
+
+Status game_engine_room_reset(GameEngine *eng) {
+    if (eng == NULL) {
+        return INVALID_ARGUMENT;
+    }
+    if (eng->graph == NULL || eng->player == NULL) {
+        return INTERNAL_ERROR;
+    }
+
+    
+Room *cur = find_room_by_id(eng->graph, player_get_room(eng-> player));
+if (cur == NULL){
+            return INVALID_ARGUMENT;
+        }
+    
+        for (int j = 0; j < cur->pushable_count; j++) {
+            cur->pushables[j].x = cur->pushables[j].initial_x;
+            cur->pushables[j].y = cur->pushables[j].initial_y;
+        }
+        for (int j = 0; j < cur->treasure_count; j++) {
+            cur->treasures[j].collected = false;
+            cur->treasures[j].x = cur->treasures[j].initial_x;
+            cur->treasures[j].y = cur->treasures[j].initial_y;
+            player_uncollect(eng->player, cur->treasures[j].id);
+        }
+        
+    
+
+     int sx = 0, sy = 0;
+    if (room_get_start_position(cur, &sx, &sy) != OK) return INTERNAL_ERROR;
+    return player_reset_to_start(eng->player, cur->id, sx, sy);
     return OK;
 }
 

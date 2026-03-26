@@ -37,10 +37,10 @@ class GameUI:
 
     def _check_resize(self, stdscr, min_h, min_w):
         term_h, term_w = stdscr.getmaxyx()
-        if term_h < min_h + 5 or term_w < min_w:
+        if term_h < min_h + 7 or term_w < min_w:
             stdscr.clear()
             try:
-                stdscr.addstr(int(term_h / 2), max(0, int((term_w - 22) / 2)), "Terminal too small resize")
+                stdscr.addstr(int(term_h / 2), max(0, int((term_w - 20) / 2)), "Terminal too small resize")
             except curses.error:
                 pass
             stdscr.refresh()
@@ -93,6 +93,12 @@ class GameUI:
                 self.message = "Move undone!"
             except Exception:
                 self.message = "Nothing to undo!"
+        elif put == ord('R'):
+            try:
+                self.engine.room_reset()
+                self.message = "Room reset!"
+            except Exception:
+                self.message = "Could not reset room!"
         return False
 
     def run(self):
@@ -105,7 +111,7 @@ class GameUI:
 
         while True:
             room_w, room_h = self.engine.get_room_dimensions()
-            if self._check_resize(stdscr, room_h, room_w):
+            if self._check_resize(stdscr, room_h + 7, room_w):
                 continue
             room_str = self.engine.render_current_room()
             stdscr.clear()
@@ -225,7 +231,9 @@ class GameUI:
             stdscr.addstr(room_h + 7, 2, "WASD OR ARROWS TO MOVE")
             stdscr.addstr(room_h + 8, 2, "q TO QUIT OR r TO RESET")
             stdscr.addstr(room_h + 9, 2, "> TO MOVE THROUGH FLOOR PORTAL")
-            stdscr.addstr(room_h + 10, 2, "Gryphon Gold Rush :nbasden@uoguelph.ca")
+            stdscr.addstr(room_h + 12, 2, "Gryphon Gold Rush :nbasden@uoguelph.ca")
+            stdscr.addstr(room_h + 10,2, "press u to undo the last move")
+            stdscr.addstr(room_h + 11,2,"press R to reset the the whole room ")
         except curses.error:
             pass
         for i, line in enumerate(self._legend):
@@ -233,3 +241,6 @@ class GameUI:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
                 pass
+
+
+  

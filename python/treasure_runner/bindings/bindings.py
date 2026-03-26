@@ -223,6 +223,10 @@ lib.game_engine_get_charset.argtypes = [
     ctypes.POINTER(ctypes.c_char),
 ]
 
+lib.game_engine_room_reset.restype = ctypes.c_int
+lib.game_engine_room_reset.argtypes = [GameEngine]
+
+
 
 # ============================================================
 # Memory Management

@@ -125,3 +125,8 @@ class GameEngine:
             'treasure': treasure.value.decode(),
             'portal': portal.value.decode(),
         }
+
+    def room_reset(self) -> None:
+        result = lib.game_engine_room_reset(self._eng)
+        if result != Status.OK:
+            raise status_to_exception(result, "room_reset failed")

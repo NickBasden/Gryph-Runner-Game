@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-
+# for json load and dump https://docs.python.org/3/library/json.html
 from treasure_runner.ui.game_ui import GameUI
 
 def parse_args():
@@ -68,6 +68,12 @@ def load(pro):
         }
     with open(path, "r") as f:
         return json.load(f)
+
+def room_reset(self) -> None:
+    result = lib.game_engine_room_reset(self._eng)
+    if result != Status.OK:
+        raise status_to_exception(result, "room_reset failed")
+
 
 if __name__ == "__main__":
     main()
