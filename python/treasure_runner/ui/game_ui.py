@@ -138,12 +138,12 @@ class GameUI:
     def _splash(self, stdscr, won=False):
         curses.start_color()
         curses.init_pair(1, curses.COLOR_WHITE, curses.COLOR_BLACK)
-        curses.init_pair(2, curses.COLOR_RED, curses.COLOR_BLACK)   
+        curses.init_pair(2, curses.COLOR_RED, curses.COLOR_BLACK)
         white = curses.color_pair(1)
         red = curses.color_pair(2)
         hint = "Use the arrow keys or WASD to move, q to quit"
         while True:
-            height, width = stdscr.getmaxyx()
+            stdscr.getmaxyx()
             stdscr.clear()
             stdscr.bkgd(' ', curses.color_pair(1))
             if self._check_resize(stdscr, 10, len(hint)):
