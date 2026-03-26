@@ -74,6 +74,20 @@ class GameUI:
             self.message = "You hit a wall!"
         return False
 
+    def _handle_undo(self):
+        try:
+            self.engine.undo_move()
+            self.message = "Move undone!"
+        except Exception:
+            self.message = "Nothing to undo!"
+
+    def _handle_room_reset(self):
+        try:
+            self.engine.room_reset()
+            self.message = "Room reset!"
+        except Exception:
+            self.message = "Could not reset room!"
+
     def _handle_input(self, stdscr, put):
         direction = _KEY_DIRECTION.get(put)
         if direction is not None:
@@ -88,17 +102,9 @@ class GameUI:
             self._final(stdscr)
             return True
         elif put == ord('u'):
-            try:
-                self.engine.undo_move()
-                self.message = "Move undone!"
-            except Exception:
-                self.message = "Nothing to undo!"
+            self._handle_undo()
         elif put == ord('R'):
-            try:
-                self.engine.room_reset()
-                self.message = "Room reset!"
-            except Exception:
-                self.message = "Could not reset room!"
+            self._handle_room_reset()
         return False
 
     def run(self):
@@ -241,6 +247,3 @@ class GameUI:
                 stdscr.addstr(1 + i, side_x, line)
             except curses.error:
                 pass
-
-
-  

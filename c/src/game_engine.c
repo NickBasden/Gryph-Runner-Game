@@ -802,14 +802,12 @@ Status game_engine_room_reset(GameEngine *eng) {
         return INVALID_ARGUMENT;
     }
     if (eng->graph == NULL || eng->player == NULL) {
-        return INTERNAL_ERROR;
+        return GE_NO_SUCH_ROOM;
     }
 
     
 Room *cur = find_room_by_id(eng->graph, player_get_room(eng-> player));
-if (cur == NULL){
-            return INVALID_ARGUMENT;
-        }
+
     
         for (int j = 0; j < cur->pushable_count; j++) {
             cur->pushables[j].x = cur->pushables[j].initial_x;
@@ -824,7 +822,8 @@ if (cur == NULL){
         
     
 
-     int sx = 0, sy = 0;
+     int sx = 0;
+     int sy = 0;
     if (room_get_start_position(cur, &sx, &sy) != OK) return INTERNAL_ERROR;
     return player_reset_to_start(eng->player, cur->id, sx, sy);
     return OK;
