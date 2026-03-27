@@ -235,7 +235,8 @@ Status game_engine_move_player(GameEngine *eng, Direction dir) {
 
     return OK;
 }
-
+// Same idea as old logic but split it into to parts to classify is it was a tile and then another to move
+//through it that way we can call this function when '>' is pressed
 Status game_engine_use_portal(GameEngine *eng) {
     if (eng == NULL) {
         return INVALID_ARGUMENT;
