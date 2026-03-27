@@ -81,14 +81,14 @@ class GameEngine:
         result = lib.game_engine_reset(self._eng)
         if result != Status.OK:
             raise status_to_exception(result, f"Failed to reset: {result}")
-
+# gets the total ammount of treasures
     def get_total_treasure_count(self) -> int:
         count = ctypes.c_int()
         result = lib.game_engine_total_treasures(self._eng, ctypes.byref(count))
         if result != Status.OK:
             raise status_to_exception(result, "get_total_treasure_count failed")
         return count.value
-
+# pick up treasure 
     def collect_treasure_by_id(self, treasure_id: int) -> None:
         result = lib.game_engine_collect_treasure_by_id(self._eng, treasure_id)
         if result != Status.OK:
@@ -98,7 +98,7 @@ class GameEngine:
         result = lib.game_engine_undo_move(self._eng)
         if result != Status.OK:
             raise status_to_exception(result, "undo_move failed")
-
+# allows charset to be updtaed instead of hardcode
     def get_charset(self) -> dict:
         wall = ctypes.c_char()
         floor_ch = ctypes.c_char()
