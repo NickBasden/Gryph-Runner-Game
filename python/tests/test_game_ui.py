@@ -1,6 +1,5 @@
 import os
 import unittest
-
 from treasure_runner.ui.game_ui import GameUI
 from treasure_runner.bindings.bindings import Direction
 
