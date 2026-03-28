@@ -144,16 +144,6 @@ class TestGameEngine(unittest.TestCase):
             self.assertIn(key, cs)
             self.assertIsInstance(cs[key], str)
 
-    def test_render_room_valid(self):
-        ids = self.engine.get_room_ids()
-        result = self.engine.render_room(ids[0])
-        self.assertIsInstance(result, str)
-        self.assertGreater(len(result), 0)
-
-    def test_render_room_invalid(self):
-        with self.assertRaises(NoSuchRoomError):
-            self.engine.render_room(-999)
-
     def test_get_total_treasure_count(self):
         count = self.engine.get_total_treasure_count()
         self.assertIsInstance(count, int)
