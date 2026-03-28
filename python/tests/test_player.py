@@ -119,5 +119,35 @@ class TestPlayer(unittest.TestCase):
         self.assertIsInstance(y, int)
 
 
+    def test_collected_treasures_have_expected_fields(self):
+        self.engine.collect_treasure_by_id(1)
+        treasures = self.player.get_collected_treasures()
+        if treasures:
+            for field in ("id", "name", "starting_room_id", "x", "y", "collected"):
+                self.assertIn(field, treasures[0])
+
+    def test_count_matches_list_length(self):
+        self.engine.collect_treasure_by_id(1)
+        self.assertEqual(
+            self.player.get_collected_count(),
+            len(self.player.get_collected_treasures())
+        )
+
+    def test_has_collected_false_for_unknown_id(self):
+        self.assertFalse(self.player.has_collected_treasure(99999))
+
+    def test_room_consistent_after_reset(self):
+        start = self.player.get_room()
+        self.engine.move_player(Direction.EAST)
+        self.engine.reset()
+        self.assertEqual(self.player.get_room(), start)
+
+    def test_collect_then_reset_clears_count(self):
+        self.engine.collect_treasure_by_id(1)
+        self.assertGreater(self.player.get_collected_count(), 0)
+        self.engine.reset()
+        self.assertEqual(self.player.get_collected_count(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
