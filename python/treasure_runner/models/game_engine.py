@@ -88,7 +88,7 @@ class GameEngine:
         if result != Status.OK:
             raise status_to_exception(result, "get_total_treasure_count failed")
         return count.value
-# pick up treasure 
+# pick up treasure
     def collect_treasure_by_id(self, treasure_id: int) -> None:
         result = lib.game_engine_collect_treasure_by_id(self._eng, treasure_id)
         if result != Status.OK:

@@ -269,6 +269,105 @@ START_TEST(test_undo_twice) {
 END_TEST
 
 
+START_TEST(test_engine_reset) {
+    GameEngine *eng = setup_engine();
+    game_engine_move_player(eng, DIR_EAST);
+    Status status = game_engine_reset(eng);
+    ck_assert_int_eq(status, OK);
+    game_engine_destroy(eng);
+}
+END_TEST
+
+START_TEST(test_engine_reset_null) {
+    Status status = game_engine_reset(NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_engine_total_treasures) {
+    GameEngine *eng = setup_engine();
+    int count = 0;
+    Status status = game_engine_total_treasures(eng, &count);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_gt(count, 0);
+    game_engine_destroy(eng);
+}
+END_TEST
+
+START_TEST(test_engine_total_treasures_null) {
+    int count = 0;
+    Status status = game_engine_total_treasures(NULL, &count);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_engine_collect_treasure_by_id) {
+    GameEngine *eng = setup_engine();
+    int total = 0;
+    game_engine_total_treasures(eng, &total);
+    const Player *p = game_engine_get_player(eng);
+    /* walk around until a treasure is collected or exhausted */
+    int collected_before = player_get_collected_count(p);
+    game_engine_move_player(eng, DIR_EAST);
+    game_engine_move_player(eng, DIR_SOUTH);
+    /* collect_treasure_by_id with invalid id should fail gracefully */
+    Status status = game_engine_collect_treasure_by_id(eng, -999);
+    ck_assert_int_ne(status, OK);
+    game_engine_destroy(eng);
+}
+END_TEST
+
+START_TEST(test_engine_collect_treasure_null) {
+    Status status = game_engine_collect_treasure_by_id(NULL, 0);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_engine_get_charset) {
+    GameEngine *eng = setup_engine();
+    char wall = 0, floor = 0, player = 0, pushable = 0, treasure = 0, portal = 0;
+    Status status = game_engine_get_charset(eng, &wall, &floor, &player, &pushable, &treasure, &portal);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_ne(wall, 0);
+    ck_assert_int_ne(floor, 0);
+    ck_assert_int_ne(player, 0);
+    game_engine_destroy(eng);
+}
+END_TEST
+
+START_TEST(test_engine_get_charset_null) {
+    Status status = game_engine_get_charset(NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_engine_get_room_ids) {
+    GameEngine *eng = setup_engine();
+    int *ids = NULL;
+    int count = 0;
+    Status status = game_engine_get_room_ids(eng, &ids, &count);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_gt(count, 0);
+    ck_assert_ptr_nonnull(ids);
+    free(ids);
+    game_engine_destroy(eng);
+}
+END_TEST
+
+START_TEST(test_engine_room_reset) {
+    GameEngine *eng = setup_engine();
+    Status status = game_engine_room_reset(eng);
+    ck_assert_int_eq(status, OK);
+    game_engine_destroy(eng);
+}
+END_TEST
+
+START_TEST(test_engine_room_reset_null) {
+    Status status = game_engine_room_reset(NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
 Suite *game_engine_suite(void) {
     Suite *s = suite_create("GameEngine");
     TCase *tc = tcase_create("Core");
@@ -291,6 +390,18 @@ Suite *game_engine_suite(void) {
     tcase_add_test(tc, test_undo_after_move);
     tcase_add_test(tc, test_undo_twice);
 
+
+    tcase_add_test(tc, test_engine_reset);
+    tcase_add_test(tc, test_engine_reset_null);
+    tcase_add_test(tc, test_engine_total_treasures);
+    tcase_add_test(tc, test_engine_total_treasures_null);
+    tcase_add_test(tc, test_engine_collect_treasure_by_id);
+    tcase_add_test(tc, test_engine_collect_treasure_null);
+    tcase_add_test(tc, test_engine_get_charset);
+    tcase_add_test(tc, test_engine_get_charset_null);
+    tcase_add_test(tc, test_engine_get_room_ids);
+    tcase_add_test(tc, test_engine_room_reset);
+    tcase_add_test(tc, test_engine_room_reset_null);
 
     suite_add_tcase(s, tc);
     return s;

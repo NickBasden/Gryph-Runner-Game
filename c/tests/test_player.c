@@ -267,6 +267,63 @@ END_TEST
 }
 END_TEST
 
+START_TEST(test_player_get_collected_count_empty) {
+    Player *p = NULL;
+    player_create(0, 0, 0, &p);
+    int count = player_get_collected_count(p);
+    ck_assert_int_eq(count, 0);
+    player_destroy(p);
+}
+END_TEST
+
+START_TEST(test_player_get_collected_count_after_collect) {
+    Player *p = NULL;
+    Treasure t = {.id = 1, .collected = false};
+    player_create(0, 0, 0, &p);
+    player_try_collect(p, &t);
+    int count = player_get_collected_count(p);
+    ck_assert_int_eq(count, 1);
+    player_destroy(p);
+}
+END_TEST
+
+START_TEST(test_player_has_collected) {
+    Player *p = NULL;
+    Treasure t = {.id = 42, .collected = false};
+    player_create(0, 0, 0, &p);
+    ck_assert_int_eq(player_has_collected_treasure(p, 42), 0);
+    player_try_collect(p, &t);
+    ck_assert_int_ne(player_has_collected_treasure(p, 42), 0);
+    player_destroy(p);
+}
+END_TEST
+
+START_TEST(test_player_get_collected_treasures) {
+    Player *p = NULL;
+    Treasure t = {.id = 5, .collected = false};
+    player_create(0, 0, 0, &p);
+    player_try_collect(p, &t);
+    int count = 0;
+    const Treasure **list = player_get_collected_treasures(p, &count);
+    ck_assert_int_eq(count, 1);
+    ck_assert_ptr_nonnull(list);
+    player_destroy(p);
+}
+END_TEST
+
+START_TEST(test_player_uncollect) {
+    Player *p = NULL;
+    Treasure t = {.id = 7, .collected = false};
+    player_create(0, 0, 0, &p);
+    player_try_collect(p, &t);
+    ck_assert_int_eq(player_get_collected_count(p), 1);
+    Status status = player_uncollect(p, 7);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_eq(player_get_collected_count(p), 0);
+    player_destroy(p);
+}
+END_TEST
+
 Suite *player_suite(void) {
     Suite *s = suite_create("Player");
     TCase *tc = tcase_create("Core");
@@ -288,6 +345,12 @@ tcase_add_test(tc, test_player_collect_dupe);
 tcase_add_test(tc, test_player_try_collect_null);
 
 
+
+    tcase_add_test(tc, test_player_get_collected_count_empty);
+    tcase_add_test(tc, test_player_get_collected_count_after_collect);
+    tcase_add_test(tc, test_player_has_collected);
+    tcase_add_test(tc, test_player_get_collected_treasures);
+    tcase_add_test(tc, test_player_uncollect);
 
     suite_add_tcase(s, tc);
     return s;
