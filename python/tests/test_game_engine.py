@@ -134,5 +134,39 @@ class TestGameEngine(unittest.TestCase):
         self.assertLess(y, height)
 
 
+    def test_get_charset(self):
+        cs = self.engine.get_charset()
+        self.assertIsInstance(cs, dict)
+        for key in ('wall', 'floor', 'player', 'pushable', 'treasure', 'portal'):
+            self.assertIn(key, cs)
+            self.assertIsInstance(cs[key], str)
+
+    def test_render_room_valid(self):
+        room_ids = self.engine.get_room_ids()
+        result = self.engine.render_room(room_ids[0])
+        self.assertIsInstance(result, str)
+        self.assertGreater(len(result), 0)
+
+    def test_render_room_invalid(self):
+        with self.assertRaises(NoSuchRoomError):
+            self.engine.render_room(-999)
+
+    def test_get_total_treasure_count(self):
+        count = self.engine.get_total_treasure_count()
+        self.assertIsInstance(count, int)
+        self.assertGreaterEqual(count, 0)
+
+    def test_room_reset(self):
+        self.engine.move_player(Direction.EAST)
+        self.engine.room_reset()
+        x, y = self.engine.player.get_position()
+        self.assertIsInstance(x, int)
+
+    def test_undo_no_move(self):
+        from treasure_runner.models.exceptions import ImpassableError
+        with self.assertRaises(ImpassableError):
+            self.engine.undo_move()
+
+
 if __name__ == "__main__":
     unittest.main()

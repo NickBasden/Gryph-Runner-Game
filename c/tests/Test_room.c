@@ -230,6 +230,219 @@ START_TEST(test_is_walkable_walls) {
 END_TEST
 
 
+/* Helper: room with walkable interior */
+static Room *make_floor_room(int id, int w, int h) {
+    Room *r = room_create(id, "test", w, h);
+    bool *grid = malloc(sizeof(bool) * w * h);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+            grid[y * w + x] = (x > 0 && x < w-1 && y > 0 && y < h-1);
+    room_set_floor_grid(r, grid);
+    return r;
+}
+
+START_TEST(test_room_set_floor_grid_ok) {
+    Room *r = room_create(1, "r", 3, 3);
+    bool *grid = malloc(sizeof(bool) * 9);
+    for (int i = 0; i < 9; i++) grid[i] = true;
+    Status status = room_set_floor_grid(r, grid);
+    ck_assert_int_eq(status, OK);
+    ck_assert_ptr_nonnull(r->floor_grid);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_set_floor_grid_null_room) {
+    Status status = room_set_floor_grid(NULL, NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_room_set_treasures_ok) {
+    Room *r = room_create(1, "r", 5, 5);
+    Treasure *t_array = malloc(sizeof(Treasure) * 1);
+    t_array[0] = (Treasure){.id = 1, .x = 2, .y = 2, .collected = false, .name = NULL};
+    Status status = room_set_treasures(r, t_array, 1);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_eq(r->treasure_count, 1);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_set_treasures_null) {
+    Status status = room_set_treasures(NULL, NULL, 0);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_room_place_treasure) {
+    Room *r = make_floor_room(1, 5, 5);
+    Treasure *t = malloc(sizeof(Treasure));
+    *t = (Treasure){.id = 10, .x = 2, .y = 2, .initial_x = 2, .initial_y = 2,
+                    .collected = false, .name = NULL};
+    Status status = room_place_treasure(r, t);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_eq(room_get_treasure_at(r, 2, 2), 10);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_place_treasure_null) {
+    Status status = room_place_treasure(NULL, NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_room_get_treasure_at_none) {
+    Room *r = make_floor_room(1, 5, 5);
+    ck_assert_int_eq(room_get_treasure_at(r, 2, 2), -1);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_get_portal_destination_found) {
+    Room *r = room_create(1, "r", 10, 10);
+    Portal *p_array = malloc(sizeof(Portal) * 1);
+    p_array[0] = (Portal){.x = 3, .y = 3, .target_room_id = 5, .name = NULL};
+    room_set_portals(r, p_array, 1);
+    ck_assert_int_eq(room_get_portal_destination(r, 3, 3), 5);
+    ck_assert_int_eq(room_get_portal_destination(r, 1, 1), -1);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_get_portal_destination_null) {
+    ck_assert_int_eq(room_get_portal_destination(NULL, 0, 0), -1);
+}
+END_TEST
+
+START_TEST(test_room_classify_tile_floor) {
+    Room *r = make_floor_room(1, 5, 5);
+    int out_id = -1;
+    RoomTileType type = room_classify_tile(r, 2, 2, &out_id);
+    ck_assert_int_eq(type, ROOM_TILE_FLOOR);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_classify_tile_wall) {
+    Room *r = make_floor_room(1, 5, 5);
+    int out_id = -1;
+    RoomTileType type = room_classify_tile(r, 0, 0, &out_id);
+    ck_assert_int_eq(type, ROOM_TILE_WALL);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_classify_tile_invalid) {
+    Room *r = make_floor_room(1, 5, 5);
+    int out_id = -1;
+    RoomTileType type = room_classify_tile(r, -1, 0, &out_id);
+    ck_assert_int_eq(type, ROOM_TILE_INVALID);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_classify_tile_portal) {
+    Room *r = make_floor_room(1, 5, 5);
+    Portal *p_array = malloc(sizeof(Portal) * 1);
+    p_array[0] = (Portal){.x = 2, .y = 2, .target_room_id = 2, .name = NULL};
+    room_set_portals(r, p_array, 1);
+    int out_id = -1;
+    RoomTileType type = room_classify_tile(r, 2, 2, &out_id);
+    ck_assert_int_eq(type, ROOM_TILE_PORTAL);
+    ck_assert_int_eq(out_id, 2);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_render_ok) {
+    Room *r = make_floor_room(1, 5, 5);
+    Charset cs = {.wall = '#', .floor = '.', .player = '@',
+                  .pushable = 'O', .treasure = '$', .portal = 'X'};
+    char buffer[25];
+    Status status = room_render(r, &cs, buffer, 5, 5);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_eq(buffer[0], '#');
+    ck_assert_int_eq(buffer[1*5+1], '.');
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_render_null) {
+    Charset cs = {.wall = '#', .floor = '.', .player = '@',
+                  .pushable = 'O', .treasure = '$', .portal = 'X'};
+    char buffer[25];
+    Status status = room_render(NULL, &cs, buffer, 5, 5);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_room_get_start_position_ok) {
+    Room *r = make_floor_room(1, 5, 5);
+    int sx = -1, sy = -1;
+    Status status = room_get_start_position(r, &sx, &sy);
+    ck_assert_int_eq(status, OK);
+    ck_assert_int_ge(sx, 0);
+    ck_assert_int_ge(sy, 0);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_get_start_position_null) {
+    Status status = room_get_start_position(NULL, NULL, NULL);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+}
+END_TEST
+
+START_TEST(test_room_pick_up_treasure_ok) {
+    Room *r = make_floor_room(1, 5, 5);
+    Treasure *t = malloc(sizeof(Treasure));
+    *t = (Treasure){.id = 7, .x = 2, .y = 2, .collected = false, .name = NULL};
+    room_place_treasure(r, t);
+    Treasure *out = NULL;
+    Status status = room_pick_up_treasure(r, 7, &out);
+    ck_assert_int_eq(status, OK);
+    ck_assert_ptr_nonnull(out);
+    ck_assert(out->collected);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_pick_up_treasure_not_found) {
+    Room *r = make_floor_room(1, 5, 5);
+    Treasure *out = NULL;
+    Status status = room_pick_up_treasure(r, 999, &out);
+    ck_assert_int_ne(status, OK);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_has_pushable_at_none) {
+    Room *r = make_floor_room(1, 5, 5);
+    ck_assert(!room_has_pushable_at(r, 2, 2, NULL));
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_room_has_pushable_null) {
+    ck_assert(!room_has_pushable_at(NULL, 0, 0, NULL));
+}
+END_TEST
+
+START_TEST(test_room_try_push_invalid_idx) {
+    Room *r = make_floor_room(1, 5, 5);
+    Status status = room_try_push(r, -1, DIR_EAST);
+    ck_assert_int_eq(status, INVALID_ARGUMENT);
+    room_destroy(r);
+}
+END_TEST
+
+START_TEST(test_destroy_treasure_null) {
+    destroy_treasure(NULL); /* should not crash */
+}
+END_TEST
+
 Suite *room_suite(void) {
     Suite *s = suite_create("room");
     TCase *tc = tcase_create("Core");
@@ -257,6 +470,30 @@ Suite *room_suite(void) {
   
     
    
+    tcase_add_test(tc, test_room_set_floor_grid_ok);
+    tcase_add_test(tc, test_room_set_floor_grid_null_room);
+    tcase_add_test(tc, test_room_set_treasures_ok);
+    tcase_add_test(tc, test_room_set_treasures_null);
+    tcase_add_test(tc, test_room_place_treasure);
+    tcase_add_test(tc, test_room_place_treasure_null);
+    tcase_add_test(tc, test_room_get_treasure_at_none);
+    tcase_add_test(tc, test_room_get_portal_destination_found);
+    tcase_add_test(tc, test_room_get_portal_destination_null);
+    tcase_add_test(tc, test_room_classify_tile_floor);
+    tcase_add_test(tc, test_room_classify_tile_wall);
+    tcase_add_test(tc, test_room_classify_tile_invalid);
+    tcase_add_test(tc, test_room_classify_tile_portal);
+    tcase_add_test(tc, test_room_render_ok);
+    tcase_add_test(tc, test_room_render_null);
+    tcase_add_test(tc, test_room_get_start_position_ok);
+    tcase_add_test(tc, test_room_get_start_position_null);
+    tcase_add_test(tc, test_room_pick_up_treasure_ok);
+    tcase_add_test(tc, test_room_pick_up_treasure_not_found);
+    tcase_add_test(tc, test_room_has_pushable_at_none);
+    tcase_add_test(tc, test_room_has_pushable_null);
+    tcase_add_test(tc, test_room_try_push_invalid_idx);
+    tcase_add_test(tc, test_destroy_treasure_null);
+
     suite_add_tcase(s, tc);
     return s;
 }
